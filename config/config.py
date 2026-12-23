@@ -20,6 +20,7 @@ SPEECH_MODELS = (
     {"custom": ("Local speech model", Path(CUSTOM_SPEECH))}
     if CUSTOM_SPEECH
     else {
+        "turbo": ("Whisper Large v3 Turbo", MODELS / "whisper-turbo"),
         "small": ("Whisper Small", MODELS / "whisper"),
     }
 )
@@ -48,6 +49,13 @@ def installed_speech():
         for key, (label, path) in SPEECH_MODELS.items()
         if all(
             (path / f).is_file() for f in ("model.bin", "tokenizer.json", "config.json")
+        )
+        and (
+            key != "turbo"
+            or (
+                (path / "model.bin").stat().st_size == 1617884929
+                and (path / "preprocessor_config.json").is_file()
+            )
         )
     }
 

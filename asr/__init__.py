@@ -1,49 +1,106 @@
-"""
-Speech recognition (ASR) subpackage.
+"""Local-only speech recognition with a hard bound on decoded duration."""
 
-Provides transcriber implementations for both local execution (CrisperWhisper)
-and serverless/cloud execution (Gemini Multimodal Audio).
-"""
+import re
+from io import BytesIO
+from itertools import chain
 
-from typing import Union
-from config.config import ASR_BACKEND, IS_SERVERLESS, logger
-from .crisper_whisper import CrisperWhisperTranscriber
-from .gemini_asr import GeminiAudioTranscriber
-from .preprocessing import preprocess_audio, convert_audio_to_clean_wav
+from config import config
+from config.config import WorkflowError
+
+LANGUAGES = {
+    "auto": "Detect language",
+    "en": "English",
+    "hi": "Hindi",
+    "bn": "Bengali",
+    "gu": "Gujarati",
+    "kn": "Kannada",
+    "ml": "Malayalam",
+    "mr": "Marathi",
+    "pa": "Punjabi",
+    "ta": "Tamil",
+    "te": "Telugu",
+    "ur": "Urdu",
+}
 
 
-def get_transcriber() -> Union[CrisperWhisperTranscriber, GeminiAudioTranscriber]:
-    """
-    Factory function to instantiate the appropriate ASR transcriber based on
-    environment configuration (ASR_BACKEND, VERCEL/serverless detection).
+def decode(stream):
+    import av
+    import numpy as np
 
-    Returns:
-        CrisperWhisperTranscriber or GeminiAudioTranscriber instance.
-    """
-    if IS_SERVERLESS or ASR_BACKEND == "gemini":
-        logger.info("Initializing Gemini Cloud Audio Transcriber (serverless/cloud mode).")
-        return GeminiAudioTranscriber()
-
-    if ASR_BACKEND == "crisper_whisper":
-        logger.info("Initializing CrisperWhisper local transcriber.")
-        return CrisperWhisperTranscriber()
-
-    # 'auto' mode: try local CrisperWhisper first; fallback to Gemini if model is unavailable
+    pcm = BytesIO()
+    rate = 16000
+    # Restrict demuxers before probing and prevent resolution of external URLs.
+    options = {
+        "format_whitelist": "wav,mp3,flac,ogg,mov,mp4,m4a,3gp,3g2,mj2,matroska,webm",
+        "protocol_whitelist": "pipe",
+    }
     try:
-        local_asr = CrisperWhisperTranscriber()
-        if local_asr.model is not None:
-            return local_asr
-        logger.warning("Local CrisperWhisper unavailable; falling back to Gemini Cloud ASR.")
-        return GeminiAudioTranscriber()
-    except Exception as e:
-        logger.warning(f"Error checking local ASR ({e}); falling back to Gemini Cloud ASR.")
-        return GeminiAudioTranscriber()
+        with av.open(stream, options=options) as audio:
+            if not audio.streams.audio:
+                raise WorkflowError("No audio track found.")
+            resampler = av.AudioResampler(format="s16", layout="mono", rate=rate)
+            for frame in chain(audio.decode(audio=0), [None]):
+                if frame is not None:
+                    frame.pts = None
+                for mono in resampler.resample(frame):
+                    pcm.write(mono.to_ndarray())
+                    if pcm.tell() > rate * 2 * config.MAX_MINUTES * 60:
+                        raise WorkflowError(
+                            f"Audio exceeds {config.MAX_MINUTES} minutes. Split it before importing.",
+                            413,
+                        )
+    except (av.FFmpegError, ValueError, IndexError, EOFError) as error:
+        raise WorkflowError(
+            "Cannot read this audio. Try a complete WAV, MP3, M4A, FLAC, OGG or WebM file."
+        ) from error
+    if pcm.tell() < rate:
+        raise WorkflowError("Recording is empty or too short.")
+    return np.frombuffer(pcm.getbuffer(), dtype=np.int16).astype(np.float32) / 32768.0
 
 
-__all__ = [
-    "CrisperWhisperTranscriber",
-    "GeminiAudioTranscriber",
-    "get_transcriber",
-    "preprocess_audio",
-    "convert_audio_to_clean_wav",
-]
+def transcribe(stream, language, variant=None):
+    if language not in LANGUAGES:
+        raise WorkflowError("Select a supported language.", 400)
+    installed = config.installed_speech()
+    variant = variant or next(iter(installed), None)
+    if variant not in installed:
+        raise WorkflowError(
+            "Install the local speech model first, or paste a transcript.", 503
+        )
+    import os
+
+    os.environ["HF_HUB_OFFLINE"] = "1"
+    import onnxruntime
+
+    onnxruntime.disable_telemetry_events()
+    from faster_whisper import BatchedInferencePipeline, WhisperModel
+
+    samples = decode(stream)
+    model = WhisperModel(
+        str(config.SPEECH_MODELS[variant][1]),
+        device="cpu",
+        compute_type="int8",
+        local_files_only=True,
+    )
+    pipeline = BatchedInferencePipeline(model=model)
+    segments, info = pipeline.transcribe(
+        samples,
+        language=None if language == "auto" else language,
+        vad_filter=True,
+        batch_size=4,
+        beam_size=1,
+        condition_on_previous_text=False,
+    )
+    lines = []
+    for segment in segments:
+        if segment.text.strip():
+            minutes, seconds = divmod(int(segment.start), 60)
+            # A batch may combine several sentences into one time range.
+            # Each line links back to the beginning of that range.
+            for sentence in re.split(r"(?<=[.!?।])\s+", segment.text.strip()):
+                lines.append(f"[{minutes:02d}:{seconds:02d}] {sentence}")
+    if not lines:
+        raise WorkflowError(
+            "No speech detected. Check the microphone, recording and language."
+        )
+    return {"text": "\n".join(lines), "language": info.language}

@@ -1,6 +1,4 @@
-# Core Application & Cloud Deployment Dependencies (Vercel Serverless Compatible)
-Flask>=3.0.0
-werkzeug>=3.0.0
-google-genai>=0.1.1
-python-dotenv>=1.0.0
-python-docx>=1.1.0
+Flask>=3.1.3,<4
+python-dotenv>=1.0,<2
+python-docx>=1.2,<2
+waitress>=3.0.2,<4

@@ -1,19 +1,8 @@
 services:
-  ai-therapy-notes:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: therapy_notes_maker
+  therapy-demo:
+    build: .
     ports:
-      - "5000:5000"
-    env_file:
-      - .env
+      - "127.0.0.1:5000:5000"
     environment:
-      - PORT=5000
-      - ASR_BACKEND=gemini
-      - STORAGE_DIR=/app
-    volumes:
-      - ./uploads:/app/uploads
-      - ./downloads:/app/downloads
-      - ./transcripts:/app/transcripts
-    restart: unless-stopped
+      PUBLIC_DEMO: "1"
+      GEMINI_API_KEY: "${GEMINI_API_KEY:-}"

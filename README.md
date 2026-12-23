@@ -1,260 +1,76 @@
-# AI Therapy Notes Maker
+# Therapy Notes
 
-[![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
-[![Flask](https://img.shields.io/badge/Flask-3.0%2B-000000?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
-[![Google Gemma](https://img.shields.io/badge/Google%20Gemma-4%2031B%20IT-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev/)
-[![Google Gemini](https://img.shields.io/badge/Google%20Gemini-3.1%20Flash%20Lite-4285F4?style=for-the-badge&logo=google&logoColor=white)](https://ai.google.dev/)
-[![Vercel](https://img.shields.io/badge/Deploy%20on-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com)
-[![License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](LICENSE)
+A single-user local workspace for turning a consented recording, transcript or therapist summary into an editable English progress note. It includes optional background transcription, evidence playback, a manual writing path and reviewed Word export.
 
-An AI-powered clinical documentation system designed to transcribe therapy sessions (both recorded audio files and real-time microphone dictation) and synthesize structured, evidence-based therapy notes, diagnostic reflections, and downloadable Microsoft Word (`.docx`) clinical reports.
+**Start with a fictional pilot.** This is a documentation aid. It has no clinical validation, diagnosis function or risk screening capability. A therapist must verify speaker attribution, omissions, safety content, interventions and commitments. See [the therapist walkthrough](PILOT.md) and [review findings, sources and pilot criteria](REVIEW.md).
 
----
+## Run locally
 
-## Architecture & Workflow
+On a prepared Mac, double-click **Start Therapy Notes.command**. On Windows, run **Start Therapy Notes.bat**. Leave the terminal open. The app opens at [127.0.0.1:8765](http://127.0.0.1:8765/). Check that the header says **Local workspace**.
 
-```mermaid
-flowchart TD
-    A[Therapy Audio / Microphone Stream] --> B[Flask Web API Gateway]
-    
-    subgraph ASR ["Adaptive Speech Recognition (ASR)"]
-        B --> C{Execution Environment}
-        C -- "Serverless / Vercel" --> D[Gemini 3.1 Flash Lite Cloud ASR]
-        C -- "Local / Dedicated GPU" --> E[CrisperWhisper 2.0 Turbo + DSP Filter]
-    end
+### One-time installation
 
-    D --> F[Verbatim Transcript]
-    E --> F
+Use a private computer, a recent browser and Python 3.12. On a Mac, uv can provide the Python runtime. Unzip the pilot archive first if using it. With internet access, run **Setup Therapy Notes.command** on macOS or **Setup Therapy Notes.bat** on Windows. The default setup downloads about 4 GB of models plus Python packages and the runtime. It checks downloaded model files against pinned SHA-256 values. No cloud credentials are needed.
 
-    subgraph LLM ["Clinical Synthesis Pipeline"]
-        F --> G[Google Gemma 4 31B IT Note Synthesis]
-        G --> H[Clinical Verification & Fact-Checking Pass]
-    end
-
-    H --> I[Structured JSON Clinical Notes]
-    I --> J[Interactive Web Dashboard]
-    I --> K[TherapyNotesDocumentGenerator]
-    K --> L[Formatted Clinical Report .docx]
-```
-
----
-
-## Features
-
-- **Dual-Mode Speech Recognition**:
-  - **Cloud-Native Mode (Serverless / Vercel)**: Zero-dependency audio transcription powered by Google Gemini 2.5 Flash Multimodal Audio.
-  - **Local GPU Mode**: Verbatim speech recognition with **CrisperWhisper 2.0 Turbo** preserving fillers, pauses, stutters, and emotional cues.
-- **Evidence-Based Note Generation**: Synthesizes comprehensive clinical structures (Session Overview, Client Concerns, Goals & Progress, Interventions, Client's Response, Challenges, Homework Plan, and Next Session Prompts).
-- **Validation & Hallucination Defense**: Dual-pass verification comparing synthesized notes directly against original verbatim transcripts.
-- **Formatted DOCX Export**: Automatically produces clinical Word reports with client and therapist metadata headers and bulleted clinical sections.
-- **Modern Responsive Web Interface**: Real-time microphone audio visualizer, drag-and-drop file upload, live processing steps, section-by-section clipboard copy, and DOCX download.
-
----
-
-## Project Structure
-
-```
-AI-Therpy-Notes-Maker/
-├── api/
-│   ├── __init__.py           # Package marker
-│   └── index.py              # Vercel serverless WSGI bridge
-├── asr/
-│   ├── __init__.py           # ASR factory & exports
-│   ├── crisper_whisper.py    # Local CrisperWhisper transcriber
-│   ├── gemini_asr.py         # Cloud-native Gemini audio transcriber
-│   └── preprocessing.py      # Audio DSP filter (high-pass, trim, noise reduction)
-├── config/
-│   ├── __init__.py           # Package marker
-│   └── config.py             # Environment configuration & dynamic storage paths
-├── summarizer/
-│   ├── __init__.py           # Summarizer exports
-│   ├── docgen.py             # DOCX Word report generator
-│   └── summarizer.py         # Gemini clinical synthesis & validation
-├── templates/
-│   └── index.html            # Web UI with voice recorder & dashboard
-├── .env.example              # Sample environment configuration
-├── .gitignore                # Git ignore rules
-├── api.py                    # REST API Blueprint routes
-├── app.py                    # Main Flask application entrypoint
-├── requirements.txt          # Lightweight dependencies (Vercel compatible)
-├── requirements-local.txt    # Optional local GPU/PyTorch dependencies
-└── vercel.json               # Vercel deployment routing configuration
-```
-
----
-
-## Quick Start (Local Development)
-
-### 1. Clone & Setup Environment
+For manual installation on macOS or Linux, run the following from the project folder.
 
 ```bash
-git clone https://github.com/Rana-Tigrina/AI-Therpy-Notes-Maker.git
-cd AI-Therpy-Notes-Maker
-
-python -m venv venv
-# Windows:
-venv\Scripts\activate
-# macOS/Linux:
-source venv/bin/activate
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements-local.txt
+.venv/bin/python prepare.py
+.venv/bin/python app.py --open
 ```
 
-### 2. Install Dependencies
+In Windows PowerShell use the following commands.
 
-For standard/cloud development (recommended):
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements-local.txt
+.venv\Scripts\python.exe prepare.py
+.venv\Scripts\python.exe app.py --open
+```
+
+Setup can install llama.cpp b13580 on Apple Silicon, x64 Ubuntu and x64 Windows. It reuses a compatible installed `llama-server` if available. Other platforms need a compatible server on PATH or `LLAMA_SERVER` set to its path. The native workflow was tested on Apple Silicon. Windows and Linux installers still need device testing.
+
+After setup, disconnect from the network and try a fictional case. The native application uses local files, PyAV decoding, CPU int8 faster-whisper, and one temporary llama.cpp process per draft. It does not need an external FFmpeg installation. For manual notes only, install `requirements.txt` and run the app without preparing any models.
+
+## Choosing models
+
+- **Speech** uses multilingual Whisper via SYSTRAN faster-whisper. The default is Whisper Large v3 Turbo. The speech selector lists installed models. Run `python prepare.py --speech small`, `--speech turbo` or `--speech both` in the virtual environment. Use the smaller option if memory is tight. Turbo is OpenAI Whisper Large v3 Turbo, distinct from Nyra CrisperWhisper 2.0 Turbo. See [the comparison](REVIEW.md).
+- **Notes** use Qwen3 4B Instruct 2507 Q4_K_M in `models/notes.gguf`. For a local comparison, set `NOTE_GGUF` to a compatible instruction GGUF such as Nanbeige 4.3 3B Q4_K_M and restart. This does not download a model. Validate each alternative on the actual machine.
+- An optional `.env` in the project root can specify `NOTE_GGUF`, `WHISPER_DIR` (a complete compatible CTranslate2 Whisper directory with tokenizer), `LLAMA_SERVER` or `PORT`. A custom speech directory replaces the built-in selector options. Never commit the file.
+- The old `ASR_BACKEND`, `CRISPER_WHISPER_MODEL`, Gemini model overrides and public upload quota settings no longer control local inference. An existing `GEMINI_API_KEY` cannot activate a cloud fallback. Remove obsolete keys from local installations.
+
+## What happens to a session
+
+1. Confirm consent before recording, uploading or using session text. The application checks the confirmation on local data requests. The practice must keep its own consent records.
+2. Choose a language or use detection. Audio is limited to 120 minutes and 200 MiB. Prefer a compressed recording for longer sessions. The optional background mode captures separate mono PCM blocks, preferably split during quiet periods. If a block fails, the app can process the full recording after stopping. Keep this tab and the computer awake. Check the microphone and available memory first.
+3. Correct the transcript. Time markers refer to approximate segment starts. The tool cannot identify speakers. Add labels such as `Client:` and `Therapist:` when known. You can click a line and use the speaker buttons. Review Hindi, Hinglish and other code-switching carefully. Automatic detection can select the wrong language.
+4. The note model reads up to 150,000 characters in overlapping excerpts with numbered lines. Output format, source IDs, digits and weekday references are checked. On a failed check the app retries once and then reports failure. Some risky statements are withheld or replaced with transcript quotations. Additional lines with English or Hindi cues for changes or actions are displayed separately when the relevant section lacks a citation. None of these checks prove meaning or completeness.
+5. Compare against the full session, including uncited lines. Edit the draft and add your own observations. Only the reviewed note fields and optional metadata are exported. Original evidence panels are excluded. Quoted text inside editable fields will be included.
+6. Download the unencrypted DOCX to approved private storage and verify it. Clear the session. Closing the tab loses unsaved work. There is no reload recovery. Stop the local server with Ctrl+C when finished.
+
+### Data boundaries
+
+Use the native app only on a trusted, private device. It has no multi-user login or remote-access protections. Keep loopback binding and avoid reverse proxies or public tunnels. The browser and local server process the content in memory. There are no application session files or content logs in the normal workflow. Clearing a tab cannot guarantee secure erasure of browser buffers, system swap, crash dumps or pending local jobs. Extensions, backups, clipboard history, synced folders and Word settings remain under device control.
+
+**Upgrading an older installation** leaves existing audio, transcripts, downloads and logs in place. Review earlier `uploads/`, `transcript/`, `downloads/`, configured storage locations and logs under the practice’s retention policy. This update does not remove historical files or change a previously deployed website.
+
+## Hosted demonstration
+
+Vercel’s `api/index.py` always uses demo mode. The Docker image and Compose service are for this example too. They use a fixed fictional transcript with no editable inputs, microphone, custom file processing or export. Without a key the example is prewritten. Setting `GEMINI_API_KEY` in the hosted environment enables Gemini for the fixed text only. Calls can incur cost. Set provider limits before public exposure. For a local demo, run `PUBLIC_DEMO=1 .venv/bin/python app.py` or `docker compose up --build` at port 5000 for Docker.
+
+The previous single-call audio, quota and public download API contract has been retired. Local clients use POST `/api/transcribe`, `/api/draft`, and `/api/export` with the consent header. The browser requests streaming for long inference and checks for an error object even after HTTP headers have arrived. The health endpoint is `/health`.
+
+## Testing and handoff
+
 ```bash
-pip install -r requirements.txt
+.venv/bin/python -m unittest discover -s tests -v
+node --test tests/audio.test.cjs
+.venv/bin/python evaluate.py
+.venv/bin/python package_pilot.py
 ```
 
-For local PyTorch + CrisperWhisper GPU acceleration:
-```bash
-pip install -r requirements-local.txt
-```
+With Python Playwright and Chromium installed, run `.venv/bin/python tests/browser_smoke.py` in the repository. Set `BROWSER_PATH` to use another Chromium executable. The unit tests use mocks and synthetic data. The capture tests require Node 20 or newer. The evaluator runs five fictional transcripts through the installed GGUF and prints draft items and source IDs for human scoring. The package builder writes `dist/Therapy-Notes-Pilot.zip` from an explicit file list. Distribute that source archive instead of copying a working directory. Models, session files, API keys and the virtual environment are excluded.
 
-### 3. Configure Environment Variables
-
-Create a `.env` file in the project root:
-
-```env
-GEMINI_API_KEY=your_google_gemini_api_key_here
-NOTE_GENERATION_MODEL=gemma-4-31b-it
-GEMINI_ASR_MODEL=gemini-3.1-flash-lite
-FALLBACK_MODEL=gemini-2.5-flash
-ASR_BACKEND=auto
-LOG_LEVEL=INFO
-```
-
-### 4. Run the Server
-
-```bash
-python app.py
-```
-
-Visit `http://localhost:5000` in your web browser.
-
----
-
-## Deploying to Vercel
-
-This repository is pre-configured for seamless **Vercel Serverless** deployment.
-
-### Step 1: Connect Repository to Vercel
-1. Push your repository to GitHub / GitLab.
-2. Go to [Vercel Dashboard](https://vercel.com) and click **Add New Project**.
-3. Import your `AI-Therpy-Notes-Maker` repository.
-
-### Step 2: Configure Environment Variables in Vercel
-In the Vercel project settings, add:
-- `GEMINI_API_KEY`: Your Google Gemini API key.
-- `ASR_BACKEND`: `gemini`
-- `NOTE_GENERATION_MODEL`: `gemma-4-31b-it`
-- `GEMINI_ASR_MODEL`: `gemini-3.1-flash-lite`
-- `FALLBACK_MODEL`: `gemini-2.5-flash`
-
-### Step 3: Deploy
-Click **Deploy**. Vercel will automatically build and deploy the Flask serverless application using `vercel.json` and `api/index.py`.
-
----
-
-## Environment Variables Reference
-
-| Variable | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `GEMINI_API_KEY` | String | *(Required)* | Google Gemini API key for transcription and note generation |
-| `NOTE_GENERATION_MODEL` | String | `gemma-4-31b-it` | Primary model name for clinical notes synthesis |
-| `GEMINI_ASR_MODEL` | String | `gemini-3.1-flash-lite` | Primary cloud ASR model name for audio transcription |
-| `FALLBACK_MODEL` | String | `gemini-2.5-flash` | Automatic fallback model used if primary models encounter 503/high-demand/rate limits |
-| `ASR_BACKEND` | String | `auto` | `auto` (detects local/cloud), `gemini` (cloud ASR), or `crisper_whisper` (local) |
-| `CRISPER_WHISPER_MODEL`| String | `small` | HuggingFace model tag or size for local CrisperWhisper |
-| `ENABLE_DEMO_LIMITS` | Boolean | `true` | When true, enforces max 60s audio duration and 2 custom uploads per session |
-| `MAX_AUDIO_DURATION_SEC` | Integer | `60` | Maximum audio duration in seconds for public testing |
-| `MAX_USER_UPLOADS` | Integer | `2` | Maximum custom audio files allowed per user session |
-| `STORAGE_DIR` | String | System temp (on Vercel) / `.` (local) | Runtime storage directory for uploads & generated files |
-| `LOG_LEVEL` | String | `INFO` | Logging level (`DEBUG`, `INFO`, `WARNING`, `ERROR`) |
-| `MAX_CONTENT_LENGTH` | Integer | `52428800` (50MB) | Maximum allowable upload file size in bytes |
-
----
-
-## API Endpoints Reference
-
-### `POST /process_demo`
-Instantly processes the built-in 27-second sample therapy consultation (`static/demo.mp3`) without consuming custom upload quota.
-
-### `POST /process_audio_file`
-Uploads an audio file (up to 60 seconds), transcribes it, and synthesizes structured clinical notes.
-
-**Request**:
-- `multipart/form-data` with key `audio` containing the audio file (`.wav`, `.mp3`, `.m4a`, `.webm`, `.ogg`, `.mp4`).
-
-**Response** (`200 OK`):
-```json
-{
-  "status": "success",
-  "validated_therapy_notes": {
-    "session_overview": { ... },
-    "client_concerns": { ... },
-    "goals_and_progress": { ... },
-    "therapeutic_interventions": { ... },
-    "clients_response": { ... },
-    "challenges": { ... },
-    "homework_plan": { ... },
-    "next_session_prompts": { ... }
-  },
-  "docx_url": "/download/<unique_id>_therapy_notes.docx"
-}
-```
-
-### `GET /download/<filename>`
-Downloads the generated Microsoft Word (`.docx`) report.
-
----
-
-## 🐳 Docker Deployment
-
-You can run the entire application in an isolated, production-grade Docker container with one command:
-
-### Option A: Using Docker Compose (Recommended)
-```bash
-# 1. Ensure your GEMINI_API_KEY is set in .env
-cp .env.example .env
-
-# 2. Build and start the container
-docker compose up -d
-
-# 3. Open your browser
-http://localhost:5000
-```
-
-### Option B: Using Docker CLI
-```bash
-# Build the Docker image
-docker build -t ai-therapy-notes-maker .
-
-# Run the container
-docker run -d -p 5000:5000 \
-  -e GEMINI_API_KEY="your_api_key_here" \
-  -e ASR_BACKEND="gemini" \
-  --name therapy_notes \
-  ai-therapy-notes-maker
-```
-
----
-
-## 🔄 CI/CD Automation (GitHub Actions)
-
-This repository includes enterprise-grade GitHub Actions workflows:
-
-1. **`CI Workflow` ([`.github/workflows/ci.yml`](.github/workflows/ci.yml))**:
-   - Triggers on every push & pull request to `main`.
-   - Runs `flake8` linting and static analysis.
-   - Executes the automated unit & integration test suite (`tests/test_app.py`).
-   - Verifies that the Docker container builds without errors.
-2. **`CD Workflow` ([`.github/workflows/docker-publish.yml`](.github/workflows/docker-publish.yml))**:
-   - Triggers on Git release tags (e.g. `v1.0.0`) or manual dispatch.
-   - Builds multi-platform Docker images (`linux/amd64` and `linux/arm64`).
-   - Automatically publishes the verified container to **GitHub Container Registry (`ghcr.io`)**.
-
----
-
-## License
-
-Distributed under the MIT License. See `LICENSE` for details.
+For setup issues, rerun the setup script to resume interrupted model downloads. If the checksum fails, investigate the source before replacing the affected model. If generation fails, keep the transcript open and use **Write manually**. If the microphone is unavailable, check the browser permission for the loopback address or upload a recording. Never include session data in bug reports.

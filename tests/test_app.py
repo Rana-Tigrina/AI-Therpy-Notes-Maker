@@ -287,6 +287,23 @@ class TestChecks(unittest.TestCase):
         )
         self.assertEqual(checked[0]["note"], f"“{text}”")
 
+    def test_hindi_weekday_hint_preserves_original(self):
+        model = Model({"items": [item("Friday proposed.", section="plan")]})
+        source = "मंगलवार नहीं, शुक्रवार को मिलते हैं"
+        checked = draft(source, model)
+        self.assertIn("मंगलवार (Tuesday)", model.requests[0][1])
+        self.assertIn("शुक्रवार (Friday)", model.requests[0][1])
+        self.assertEqual(checked[0]["sources"][0]["text"], source)
+        self.assertIn("caution", checked[0])
+        with self.assertRaises(WorkflowError):
+            list(validate({"items": [item("Mondays.", section="plan")]}, {1: source}))
+
+    def test_day_must_be_in_citation(self):
+        result = {"items": [item("Follow up on Friday.", section="plan")]}
+        with self.assertRaises(WorkflowError):
+            list(validate(result, {1: "Not this week.", 2: "Friday."}))
+        self.assertEqual(len(list(validate(result, {1: "शुक्रवार"}))), 1)
+
     def test_withhold_reversed_request_and_diagnostic_claims(self):
         for note in (
             "Client refused to meet.",

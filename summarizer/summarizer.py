@@ -76,7 +76,12 @@ def transcript_lines(text):
 
 
 def encode(lines):
-    return json.dumps(lines, ensure_ascii=False)
+    # A local language hint helps avoid mistranslating calendar words. Only the
+    # model input is annotated. Evidence and the transcript remain verbatim.
+    text = json.dumps(lines, ensure_ascii=False)
+    for day, hindi in WEEKDAYS.items():
+        text = text.replace(hindi, f"{hindi} ({day.title()})")
+    return text
 
 
 def chunks(lines, count):
@@ -97,6 +102,26 @@ def chunks(lines, count):
         if low == len(pending):
             return
         start = max(start + 1, low - 1)
+
+
+WEEKDAYS = {
+    "monday": "सोमवार",
+    "tuesday": "मंगलवार",
+    "wednesday": "बुधवार",
+    "thursday": "गुरुवार",
+    "friday": "शुक्रवार",
+    "saturday": "शनिवार",
+    "sunday": "रविवार",
+}
+
+
+def unsupported_day(note, evidence):
+    return any(
+        re.search(r"\b" + day + r"s?\b", note.casefold())
+        and day not in evidence.casefold()
+        and hindi not in evidence
+        for day, hindi in WEEKDAYS.items()
+    )
 
 
 REFUSAL = re.compile(
@@ -151,7 +176,9 @@ def validate(result, lines):
             raise WorkflowError(INVALID)
         sources = [{"line": i, "text": lines[i]} for i in sorted(set(refs))]
         evidence = " ".join(re.sub(r"^\[\d+:\d+\]", "", s["text"]) for s in sources)
-        if set(re.findall(r"\d+", note)) - set(re.findall(r"\d+", evidence)):
+        if unsupported_day(note, evidence) or set(re.findall(r"\d+", note)) - set(
+            re.findall(r"\d+", evidence)
+        ):
             raise WorkflowError(INVALID)
         # Do not release unsupported negations or model-authored diagnostic
         # conclusions into editable fields. The transcript stays available.
@@ -192,7 +219,13 @@ def validate(result, lines):
                 "“" + s["text"] + "”" for s in sources
             )
         checked = {"section": section, "note": note.strip(), "sources": sources}
-        if section == "plan" and TENTATIVE.search(evidence):
+        if any(
+            re.search(r"\b" + day + r"s?\b", note, re.IGNORECASE) for day in WEEKDAYS
+        ):
+            checked["caution"] = (
+                "Verify the day, whether it was proposed or agreed, and whether it repeats."
+            )
+        elif section == "plan" and TENTATIVE.search(evidence):
             checked["caution"] = (
                 "Check which actions were agreed. A source includes tentative wording."
             )
@@ -209,6 +242,8 @@ def draft(text, model):
             "\n".join(group.values()),
         ):
             instructions += "\nAll speakers are unknown. Write impersonally, e.g. 'Reduced sleep reported.' Do not use role nouns or pronouns."
+        if any(day in text for day in WEEKDAYS.values() for text in group.values()):
+            instructions += "\nHindi weekdays include an English gloss in parentheses. Keep the exact proposed day and declined day. A proposed appointment is not a recurring schedule. Preserve changes over time."
         for attempt in range(2):
             try:
                 result = model.generate(instructions, encode(group), SCHEMA)

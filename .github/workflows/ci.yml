@@ -15,21 +15,16 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Set up Python 3.11
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
           cache: "pip"
-
-      - name: Install System Dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ffmpeg
 
       - name: Install Python Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements-local.txt
           pip install flake8
 
       - name: Lint Code with Flake8
@@ -40,16 +35,11 @@ jobs:
           flake8 . --count --exit-zero --max-complexity=15 --max-line-length=130 --statistics --exclude=venv,.venv,build,dist
 
       - name: Run Automated Unit Tests
-        env:
-          GEMINI_API_KEY: "mock_ci_test_key"
-          NOTE_GENERATION_MODEL: "gemma-4-31b-it"
-          GEMINI_ASR_MODEL: "gemini-3.1-flash-lite"
-          FALLBACK_MODEL: "gemini-2.5-flash"
-          ENABLE_DEMO_LIMITS: "true"
-          MAX_AUDIO_DURATION_SEC: "60"
-          MAX_USER_UPLOADS: "2"
         run: |
           python -m unittest discover -s tests -v
+          node --check static/session.js
+          node --test tests/audio.test.cjs
+          python package_pilot.py
 
   docker-build-check:
     name: Verify Docker Container Build

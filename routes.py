@@ -13,7 +13,7 @@ from config.config import WorkflowError
 from example import SAMPLE, public_draft
 from summarizer.docgen import document
 from summarizer.local import local_model
-from summarizer.summarizer import draft, transcript_lines
+from summarizer.summarizer import draft, review_cues, transcript_lines
 
 api_bp = Blueprint("api", __name__)
 busy = Lock()
@@ -103,6 +103,7 @@ def generate(text):
     return {
         "items": items,
         "lines": list(lines.values()),
+        "cues": review_cues(lines, items),
     }
 
 

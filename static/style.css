@@ -570,3 +570,18 @@ dl dd {
   margin: 0 auto 18px;
   accent-color: var(--green);
 }
+.cue {
+  background: #fbf2dc;
+  padding: 10px 14px;
+  border-radius: 10px;
+  max-height: 280px;
+  overflow: auto;
+}
+.cue summary {
+  color: #79471e;
+}
+.cue p {
+  background: transparent;
+  padding: 0;
+  color: #614932;
+}

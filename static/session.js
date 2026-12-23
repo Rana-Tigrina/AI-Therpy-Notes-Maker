@@ -453,7 +453,7 @@ function renderTranscript(items, lines) {
   renderLines();
 }
 
-function render(items, lines) {
+function render(items, lines, cues = {}) {
   renderTranscript(items, lines);
   fields.forEach((field) => {
     const matches = items.filter((i) => i.section === field.id);
@@ -467,6 +467,29 @@ function render(items, lines) {
     );
     const container = $("evidence-" + field.id);
     container.replaceChildren();
+    const extra = cues[field.id] || [];
+    if (extra.length) {
+      const check = document.createElement("details");
+      check.className = "cue";
+      check.open = extra.length <= 3;
+      const heading = document.createElement("summary");
+      const topic =
+        field.id === "plan" ? "possible actions" : "possible changes";
+      heading.textContent =
+        "Check for " +
+        topic +
+        " · " +
+        extra.length +
+        " additional " +
+        (extra.length === 1 ? "line" : "lines");
+      check.append(heading);
+      for (const number of extra) {
+        const quote = document.createElement("p");
+        quote.textContent = number + " · " + lines[number - 1];
+        check.append(quote);
+      }
+      container.append(check);
+    }
     let claim = 0;
     matches.forEach((item) => {
       const details = document.createElement("details");
@@ -521,7 +544,7 @@ on("generate", () => {
       const result = sample
         ? await send("/process_demo")
         : await send("/api/draft", { text: $("source").value });
-      render(result.items, result.lines);
+      render(result.items, result.lines, result.cues);
     },
   );
 });

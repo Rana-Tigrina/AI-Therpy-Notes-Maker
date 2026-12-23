@@ -266,3 +266,35 @@ def draft(text, model):
             "No supported note items returned. Review the transcript or write manually."
         )
     return items
+
+
+# Surface a small set of literal cues separately. They are neither assertions
+# nor additions to the exported record. Evidence can cover part of a line.
+REVIEW_CUES = {
+    "progress": re.compile(
+        r"\b(?:better|worse|improv\w*|increas\w*|reduc\w*|less often|more often)\b|बेहतर|सुधार|बढ़|कम हुआ",
+        re.IGNORECASE,
+    ),
+    "plan": re.compile(
+        r"\b(?:I will|I['’]ll|we will|we['’]ll|agreed|decided|follow.up|next session)\b|मिलेंगे|करूँ|करूंग|तय किया",
+        re.IGNORECASE,
+    ),
+}
+
+
+def review_cues(lines, items):
+    """Find changes or actions without a citation in the relevant section."""
+    cues = {}
+    for section, pattern in REVIEW_CUES.items():
+        cited = {
+            source["line"]
+            for item in items
+            if item["section"] == section and item["note"]
+            for source in item["sources"]
+        }
+        numbers = [
+            i for i, text in lines.items() if i not in cited and pattern.search(text)
+        ]
+        if numbers:
+            cues[section] = numbers
+    return cues

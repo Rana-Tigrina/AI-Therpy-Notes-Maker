@@ -15,7 +15,7 @@ from asr import decode
 from config import config
 from config.config import WorkflowError
 from example import SAMPLE
-from summarizer.summarizer import chunks, draft, transcript_lines, validate
+from summarizer.summarizer import chunks, draft, review_cues, transcript_lines, validate
 
 CONSENT = {"X-Session-Consent": "confirmed"}
 
@@ -286,6 +286,22 @@ class TestChecks(unittest.TestCase):
             )
         )
         self.assertEqual(checked[0]["note"], f"“{text}”")
+
+    def test_missing_action_and_improvement_are_review_only(self):
+        lines = {
+            1: "Client: अब नींद बेहतर है।",
+            2: "Client: No diary. I'll put the phone away.",
+            3: "We agreed to follow up.",
+        }
+        result = {
+            "items": [
+                item("Client declined a diary.", "response", [2]),
+                item("Follow up.", "plan", [3]),
+            ]
+        }
+        checked = list(validate(result, lines))
+        self.assertEqual(review_cues(lines, checked), {"progress": [1], "plan": [2]})
+        self.assertNotIn("phone", " ".join(i["note"] for i in checked))
 
     def test_hindi_weekday_hint_preserves_original(self):
         model = Model({"items": [item("Friday proposed.", section="plan")]})

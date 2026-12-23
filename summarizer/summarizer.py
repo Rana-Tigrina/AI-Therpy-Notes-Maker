@@ -99,6 +99,32 @@ def chunks(lines, count):
         start = max(start + 1, low - 1)
 
 
+REFUSAL = re.compile(
+    r"\b(?:refus\w*|declin(?:e|es|ed|ing)|den(?:y|ies|ied))\b", re.IGNORECASE
+)
+NEGATIVE = re.compile(
+    r"\b(?:no|never|not|cannot|without|reject\w*|unwilling|against)\b|n['’]t\b|नहीं|नही|मना",
+    re.IGNORECASE,
+)
+DIAGNOSTIC = re.compile(
+    r"\b(?:diagnos\w*|meets? criteria|risk level|(?:low|high|moderate|no) risk)\b",
+    re.IGNORECASE,
+)
+# A conservative editing rule, never a screen for whether a client is safe.
+SAFETY_LANGUAGE = re.compile(
+    r"\b(?:suicid\w*|homicid\w*|self[- ]?(?:harm|injur)\w*|ideation|safety plan)\b|आत्महत्या|खुदकुशी",
+    re.IGNORECASE,
+)
+TENTATIVE = re.compile(
+    r"\b(?:want to|would like|might|maybe|perhaps|consider|could|hope to|wish to)\b|शायद|चाहत",
+    re.IGNORECASE,
+)
+EMPTY_CLAIM = re.compile(
+    r"^(?:there (?:is|are) )?no (?:explicit|further|agreed|evidence|information|goals|follow.up)",
+    re.IGNORECASE,
+)
+
+
 def validate(result, lines):
     if (
         not isinstance(result, dict)
@@ -127,6 +153,24 @@ def validate(result, lines):
         evidence = " ".join(re.sub(r"^\[\d+:\d+\]", "", s["text"]) for s in sources)
         if set(re.findall(r"\d+", note)) - set(re.findall(r"\d+", evidence)):
             raise WorkflowError(INVALID)
+        # Do not release unsupported negations or model-authored diagnostic
+        # conclusions into editable fields. The transcript stays available.
+        if EMPTY_CLAIM.search(note.strip()):
+            continue
+        if section != "safety" and (
+            DIAGNOSTIC.search(note)
+            or (
+                REFUSAL.search(note)
+                and not (REFUSAL.search(evidence) or NEGATIVE.search(evidence))
+            )
+        ):
+            yield {
+                "section": section,
+                "note": "",
+                "sources": sources,
+                "warning": "Statement withheld. Check the original wording and document it manually if needed.",
+            }
+            continue
         # Timestamps do not identify who spoke. Prefer the actual words when
         # the model assigns a role that the cited lines cannot establish.
         labels = re.findall(
@@ -140,7 +184,7 @@ def validate(result, lines):
         assigned = re.findall(
             r"(?i)\b(client|patient|therapist|clinician|counsell?or)\b", note
         )
-        if section == "safety":
+        if section == "safety" or SAFETY_LANGUAGE.search(note):
             # Use direct speech instead of a model-authored risk conclusion.
             note = " ".join("“" + s["text"] + "”" for s in sources)
         elif set(map(role, assigned)) - set(map(role, labels)):
@@ -148,6 +192,10 @@ def validate(result, lines):
                 "“" + s["text"] + "”" for s in sources
             )
         checked = {"section": section, "note": note.strip(), "sources": sources}
+        if section == "plan" and TENTATIVE.search(evidence):
+            checked["caution"] = (
+                "Check which actions were agreed. A source includes tentative wording."
+            )
         yield checked
 
 
@@ -171,6 +219,9 @@ def draft(text, model):
                     raise WorkflowError(INVALID) from None
                 instructions += "\nRecheck all references. Only cite the exact numeric keys in this excerpt. Use at most six concise items."
         for item in checked:
+            if item.get("warning"):
+                items.append(item)
+                continue
             key = item["note"].casefold()
             if key not in seen:
                 items.append(item)

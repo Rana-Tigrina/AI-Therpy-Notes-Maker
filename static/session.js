@@ -467,11 +467,21 @@ function render(items, lines) {
     );
     const container = $("evidence-" + field.id);
     container.replaceChildren();
-    matches.forEach((item, index) => {
+    let claim = 0;
+    matches.forEach((item) => {
       const details = document.createElement("details");
       const summary = document.createElement("summary");
-      summary.textContent = "Source for statement " + (index + 1);
+      summary.textContent = item.warning || "Source for statement " + ++claim;
+      if (item.warning || item.caution) {
+        details.open = true;
+        details.className = "notice";
+      }
       details.append(summary);
+      if (item.caution) {
+        const hint = document.createElement("strong");
+        hint.textContent = item.caution;
+        details.append(hint);
+      }
       for (const source of item.sources) {
         const p = document.createElement("p");
         p.textContent = source.line + " · " + source.text;

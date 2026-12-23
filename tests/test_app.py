@@ -287,6 +287,28 @@ class TestChecks(unittest.TestCase):
         )
         self.assertEqual(checked[0]["note"], f"“{text}”")
 
+    def test_withhold_reversed_request_and_diagnostic_claims(self):
+        for note in (
+            "Client refused to meet.",
+            "Client meets criteria for depression.",
+            "No risk identified.",
+        ):
+            result = {"items": [item(note)]}
+            checked = list(validate(result, {1: "Client: Can we meet?"}))
+            self.assertEqual(checked[0]["note"], "")
+            self.assertIn("warning", checked[0])
+        result = {"items": [item("Client declined.")]}
+        self.assertTrue(next(validate(result, {1: "Client: No, not today."}))["note"])
+
+    def test_safety_quotation_even_if_misclassified(self):
+        text = "Client: It was my brother."
+        result = {"items": [item("Reported suicidal ideation.", section="concerns")]}
+        self.assertEqual(next(validate(result, {1: text}))["note"], f"“{text}”")
+
+    def test_possible_plan_is_flagged(self):
+        result = {"items": [item("Will take a walk.", section="plan")]}
+        self.assertIn("caution", next(validate(result, {1: "I want to take a walk."})))
+
     def test_unattributed(self):
         result = {"items": [item("Client said sleep improved.")]}
         checked = list(validate(result, {1: "[00:01] Slept better."}))

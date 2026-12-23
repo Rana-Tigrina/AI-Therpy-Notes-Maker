@@ -63,3 +63,5 @@ dist/
 build/
 *.egg-info/
 .eggs/
+*.gguf
+transcripts/

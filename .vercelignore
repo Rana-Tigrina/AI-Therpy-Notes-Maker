@@ -1,0 +1,17 @@
+.git/
+.github/
+.env*
+.venv/
+venv/
+.cache/
+models/
+model/
+uploads/
+transcript/
+transcripts/
+downloads/
+tests/
+*.log
+**/__pycache__/
+static/demo.mp3
+*.gguf

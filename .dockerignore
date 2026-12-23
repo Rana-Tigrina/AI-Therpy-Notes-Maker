@@ -27,7 +27,6 @@ ENV/
 uploads/*
 downloads/*
 transcripts/*
-!static/demo.mp3
 
 # Testing & coverage artifacts
 tests/
@@ -39,3 +38,8 @@ htmlcov/
 ~/.cache
 .cache/
 models/
+
+transcript/
+.env.*
+static/demo.mp3
+*.gguf

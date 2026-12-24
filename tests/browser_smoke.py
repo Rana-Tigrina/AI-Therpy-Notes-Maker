@@ -38,13 +38,40 @@ def main():
         page.on("pageerror", lambda e: errors.append(e.stack))
         page.on("dialog", lambda dialog: dialog.accept())
         page.set_default_timeout(12000)
+        page.route(
+            "**/api/acceleration", lambda route: route.fulfill(json={"gpu": "Test GPU"})
+        )
         page.goto(local)
+        # Simulate transport boundaries inside a UTF-8 sequence and a heartbeat.
+        assert page.evaluate(r"""async ()=>{
+            const rows='\n{"progress":{"done":18}}\n{"text":"शुक्रवार"}\n';
+            const bytes=new TextEncoder().encode(rows);
+            const stream=new ReadableStream({start(c){for(const byte of bytes)c.enqueue(Uint8Array.of(byte));c.close()}});
+            let count;
+            const data=await readUpdates(new Response(stream),p=>count=p.done);
+            return count===18 && data.text==="शुक्रवार";
+        }""")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.click('[data-tab="type"]')
         page.click("#enter")
         assert page.is_visible("#message")
         page.check("#consent")
         page.click("#enter")
+        variants = page.locator("#noteModel option").evaluate_all(
+            "items => items.map(o => o.value)"
+        )
+        assert set(variants) <= {"qwen35-4b", "nanbeige-3b"}
+        if variants:
+            page.wait_for_selector("#gpuChoice")
+            assert not page.is_checked("#gpu")
+            assert "Test GPU" in page.inner_text("#gpuChoice")
+            if "nanbeige-3b" in variants:
+                page.select_option("#noteModel", "nanbeige-3b")
+                assert "mixed-language" in page.inner_text("#modelHelp")
+            page.select_option("#noteModel", variants[0])
+        if page.query_selector("#longSource"):
+            page.fill("#source", "Fictional recording. " * 260)
+            assert page.is_visible("#longSource")
         page.fill("#source", "[00:03] <b>example</b>")
         page.click('[data-role="Client"]')
         assert page.input_value("#source") == "[00:03] Client: <b>example</b>"
@@ -52,6 +79,17 @@ def main():
         assert page.input_value("#source") == "[00:03] Therapist: <b>example</b>"
         page.click("#manual")
         assert page.locator("#original b").count() == 0
+        page.evaluate("""() => {
+            const r=document.createRange();
+            r.selectNodeContents(document.querySelector("#original span"));
+            const sel=window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(r);
+        }""")
+        page.select_option("#quoteTarget", "response")
+        page.click("#quoteSelection")
+        assert page.input_value("#response") == "“[00:03] Therapist: <b>example</b>”"
+        page.fill("#response", "")
         page.fill("#observations", "Observation from therapist")
         page.fill("#plan", "शुक्रवार")
         page.check("#reviewed")
@@ -67,9 +105,145 @@ def main():
         paragraphs = [p.text for p in doc.paragraphs]
         assert "शुक्रवार" in paragraphs and "Observation from therapist" in paragraphs
         assert not any("example</b>" in text for text in paragraphs)
+        page.click("#revise")
+        page.fill("#source", "Client: changed wording.")
+        page.click("#back")
+        assert page.input_value("#plan") == "शुक्रवार" and page.is_disabled("#export")
+        assert page.input_value("#observations") == "Observation from therapist"
+        assert "changed wording" in page.inner_text("#original")
+        # Keep edits on redraft, including a field deliberately emptied.
+        if page.query_selector("#generate").is_enabled():
+            devices = []
+
+            def mock_draft(route):
+                devices.append(route.request.post_data_json["gpu"])
+                route.fulfill(
+                    json={
+                        "lines": [
+                            "Client: changed wording.",
+                            "Client: I'll call on Sunday.",
+                        ],
+                        "items": [
+                            {
+                                "section": key,
+                                "note": value,
+                                "sources": [
+                                    {"line": 1, "text": "Client: changed wording."}
+                                ],
+                            }
+                            for key, value in [
+                                ("plan", "New draft"),
+                                ("progress", "New progress"),
+                            ]
+                        ],
+                        "cues": {"plan": [2]},
+                    }
+                )
+
+            page.route("**/api/draft", mock_draft)
+            page.click("#revise")
+            page.check("#gpu")
+            page.click("#generate")
+            page.get_by_text("Draft ready.", exact=False).wait_for()
+            assert page.input_value("#plan") == "शुक्रवार"
+            assert page.input_value("#progress") == "New progress"
+            page.fill("#progress", "")
+            page.click("#revise")
+            page.click("#generate")
+            page.get_by_text("Draft ready.", exact=False).wait_for()
+            assert devices == [True, False]
+            assert not page.input_value("#progress")
+            page.click("#evidence-plan .cue button")
+            assert page.input_value("#plan") == "शुक्रवार\n“Client: I'll call on Sunday.”"
+            page.click("#revise")
+            page.fill("#source", "Client: correction")
+            page.click("#back")
+            assert not page.locator("#evidence-plan").inner_text()
+            page.unroute("**/api/draft")
+            held = []
+            page.route("**/api/draft", lambda route: held.append(route))
+            page.click("#revise")
+            page.click("#generate")
+            page.wait_for_selector("#stopDraft")
+            assert page.is_disabled("#reviewed")
+            page.fill("#concerns", "Started while drafting")
+            page.fill("#observations", "During draft")
+            mock_draft(held.pop())
+            page.get_by_text("Draft ready.", exact=False).wait_for()
+            assert page.input_value("#concerns") == "Started while drafting"
+            assert page.input_value("#observations") == "During draft"
+            page.click("#revise")
+            page.click("#generate")
+            page.click("#stopDraft")
+            page.check("#reviewed")
+            held.pop().fulfill(
+                json={
+                    "items": [
+                        {"section": "safety", "note": "Late result", "sources": []}
+                    ]
+                }
+            )
+            page.wait_for_timeout(250)
+            assert page.is_checked("#reviewed")
+            assert not page.input_value("#safety")
+            page.unroute("**/api/draft")
         page.click("#clear")
-        page.wait_for_selector("#record")
+        page.wait_for_selector("#consent")
         assert not page.is_checked("#consent") and not page.input_value("#source")
+        page.click("#quick")
+        assert page.is_visible("#message")
+        page.check("#consent")
+        page.click("#quick")
+        assert page.is_hidden("#original")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.select_option("#jump", "assessment")
+        assert page.evaluate("document.activeElement.id") == "assessment"
+        page.fill("#assessment", "Therapist wording")
+        page.fill("#plan", "Friday")
+        page.check("#reviewed")
+        page.select_option("#format", "soap")
+        assert page.is_disabled("#viewText")
+        page.check("#reviewed")
+        page.click("#viewText")
+        page.wait_for_selector("#plain")
+        text = page.input_value("#plain")
+        assert (
+            "SOAP progress note" in text
+            and "Therapist wording" in text
+            and "Friday" in text
+        )
+        assert "Objective" not in text
+        page.select_option("#format", "dap")
+        assert not page.input_value("#plain") and page.is_disabled("#export")
+        assert page.input_value("#assessment") == "Therapist wording"
+        if page.is_enabled("#record"):
+
+            def mock_voice(route):
+                assert route.request.headers["x-session-consent"] == "confirmed"
+                assert len(route.request.post_data_buffer) > 100
+                route.fulfill(
+                    json={"language": "hi", "text": "[00:00] रविवार।\n[00:01] Test."}
+                )
+
+            page.route("**/api/transcribe", mock_voice)
+            dictate = page.locator("#assessmentField .dictate")
+            dictate.click()
+            page.wait_for_selector("#stopVoice")
+            page.click("#cancelVoice")
+            assert page.input_value("#assessment") == "Therapist wording"
+            dictate.click()
+            page.wait_for_selector("#stopVoice")
+            page.wait_for_timeout(800)
+            page.click("#stopVoice")
+            page.wait_for_selector("#spoken")
+            assert page.input_value("#spoken") == "रविवार। Test."
+            page.fill("#spoken", "रविवार।")
+            page.click("#addVoice")
+            assert page.input_value("#assessment") == "Therapist wording\nरविवार।"
+            page.unroute("**/api/transcribe")
+        page.click("#clear")
+        page.wait_for_selector("#consent")
+        assert not page.input_value("#assessment")
         if page.is_enabled("#record"):
             page.check("#consent")
             page.click("#record")
@@ -78,10 +252,14 @@ def main():
             assert page.is_disabled("#speech")
             assert page.is_visible("#level")
             page.wait_for_timeout(1250)
+            page.click("#mark")
             page.click("#pause")
+            assert page.is_disabled("#mark")
             page.click("#pause")
             page.click("#record")
             page.wait_for_selector("#transcribe")
+            assert page.locator("#bookmarks button").count() == 1
+            page.click("#bookmarks button")
             from asr import decode
 
             data = page.evaluate(
@@ -89,7 +267,24 @@ def main():
             )
             assert len(decode(BytesIO(bytes(data)))) > 0
             page.click("#clear")
-            page.wait_for_selector("#record")
+            page.wait_for_selector("#consent")
+        if variants:
+
+            def sample_response(route):
+                assert not route.request.post_data
+                assert route.request.headers["x-note-model"] == variants[-1]
+                assert route.request.headers["x-use-gpu"] == "1"
+                route.fulfill(json={"items": [], "lines": ["Fictional sample"]})
+
+            page.route("**/process_demo", sample_response)
+            page.click("#sample")
+            page.select_option("#noteModel", variants[-1])
+            page.check("#gpu")
+            page.click("#generate")
+            page.wait_for_selector("#review")
+            assert page.is_hidden("#finish")
+            assert page.locator("#plan").evaluate("field => field.readOnly")
+            page.unroute("**/process_demo")
         page.goto(public)
         page.click("#sample")
         page.click("#generate")

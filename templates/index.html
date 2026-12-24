@@ -7,52 +7,80 @@
   <link rel="stylesheet" href="/static/style.css">
   {% if not demo %}<script src="/static/background.js" defer></script>{% endif %}
   <script src="/static/session.js" defer></script>
+  {% if not demo %}<script src="/static/editor.js" defer></script>{% endif %}
 </head>
 <body data-mode="{{ 'demo' if demo else 'local' }}" data-max="{{ max_audio }}" data-minutes="{{ minutes }}">
+{% macro icon(name) -%}
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  {% if name == 'mic' %}<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-3 0h6"/>
+  {% elif name == 'upload' %}<path d="M12 15V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/>
+  {% elif name == 'pen' %}<path d="M13 5H5a2 2 0 0 0-2 2v12q0 2 2 2h12q2 0 2-2v-8M10 11 19 2l3 3-9 9-4 1z"/>
+  {% elif name == 'lock' %}<rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>
+  {% elif name == 'reset' %}<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/>
+  {% elif name == 'sample' %}<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
+  {% elif name == 'arrow' %}<path d="M4 12h16m-6-6 6 6-6 6"/>
+  {% endif %}
+</svg>
+{%- endmacro %}
 <header><div class="bar wrap">
-  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="currentColor"/><path d="M8 19v3m6-9v14m6-19v24m6-19v14m6-9v3" fill="none" stroke="#f9f5e9" stroke-width="3" stroke-linecap="round"/></svg>Therapy Notes</div>
-  <div class="barRight"><span class="badge">{{ 'Public demo' if demo else 'Local workspace' }}</span><button id="clear" class="text">Clear session</button></div>
+  <div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true" fill="currentColor"><path d="M21 3Q9 15 21 27 33 15 21 3Z"/><path d="M3 13Q2 31 19 34 18 19 3 13Zm36 0Q40 31 23 34 24 19 39 13Z"/><path d="M6 34q15 7 30 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Therapy Notes</div>
+  <nav aria-label="Session steps">
+    <span aria-current="step"><b>1</b> Session</span><i></i><span><b>2</b> Transcript</span><i></i><span><b>3</b><strong>{{'Draft' if demo else 'Review'}}{% if not demo %}<em> &amp; export</em>{% endif %}</strong></span>
+  </nav>
+  <div class="barRight"><span class="badge">{{ icon('lock') }}<span class="longBadge">{{ 'Public demo' if demo else 'Local workspace' }}</span><span class="shortBadge">{{ 'Demo' if demo else 'Local' }}</span></span><button id="clear" class="text" title="Clear session" aria-label="Clear session">{{ icon('reset') }}Clear session</button></div>
 </div></header>
 <main class="wrap">
-  <nav aria-label="Session steps">
-    <span aria-current="step"><b>1</b> Session</span><i></i><span><b>2</b> Transcript</span><i></i><span><b>3</b> {{'Draft' if demo else 'Review & export'}}</span>
-  </nav>
   <div id="message" role="alert" hidden></div>
   <div id="working" role="status" hidden></div>
   <fieldset id="workspace">
   <section id="start">
-    <div class="intro">
-      <p class="eyebrow">{{ 'Fictional example' if demo else 'New session' }}</p>
-      <h1 tabindex="-1">{{ 'Explore a sample note' if demo else 'Start a session' }}</h1>
-      <p>{{ 'Only the built-in conversation is available. Keep client data off this site.' if demo else 'Capture the conversation, check the transcript, then edit your note.' }}</p>
+    <div class="intro welcome">
+      {% include "landscape.svg" %}
+      <div>
+        <h1 tabindex="-1">{{ 'Explore a sample note' if demo else 'Start a session' }}</h1>
+        <p>{{ 'Try a fictional example. Keep client information off this site.' if demo else 'Record a conversation or write a quick note after a visit.' }}</p>
+      </div>
     </div>
+    {% if not demo %}
+    <label class="check consent"><input type="checkbox" id="consent" autocomplete="off"><span>I have the client’s consent for local AI processing and for recording if used.</span></label>
+    {% endif %}
     <div class="grid">
     <article class="sheet">
       {% if not demo %}
-      <label class="check consent"><input type="checkbox" id="consent"><span>I have the client’s consent for local AI processing and for recording if used.</span></label>
       <div class="tabs" role="group" aria-label="Input type">
-        <button data-tab="mic" aria-pressed="true">Record</button>
-        <button data-tab="upload" aria-pressed="false">Upload</button>
-        <button data-tab="type" aria-pressed="false">Enter text</button>
+        <button data-tab="mic" aria-pressed="true">{{ icon('mic') }}Record</button>
+        <button data-tab="upload" aria-pressed="false">{{ icon('upload') }}Upload</button>
+        <button data-tab="type" aria-pressed="false">{{ icon('pen') }}Enter text</button>
       </div>
       <div id="capture">
-        {% if not speech %}<p class="notice">Speech setup incomplete. Run prepare.py or choose Enter text.</p>{% endif %}
         <div id="mic" class="center">
-          <output id="clock">00:00</output>
+          <div class="recorderFace">
+            {% for side in range(2) %}
+              {% if side %}<output id="clock" aria-live="off">00:00</output>{% endif %}
+              <svg viewBox="0 0 144 56" aria-hidden="true" class="wave" stroke="currentColor" stroke-width="3.3" stroke-linecap="round">
+                {% for h in [1,2,2,3,5,3,7,11,6,14,21,10,17,25,14,7,12,6,3,7,4,2,1,1] %}<path d="M{{3+loop.index0*6}} {{28-h}}v{{2*h}}"/>{% endfor %}
+              </svg>
+            {% endfor %}
+          </div>
           <p id="micStatus">Microphone off</p>
           <meter id="level" min="0" max="1" value="0" aria-label="Microphone input level" hidden></meter>
           <p id="quiet" class="notice" role="status" hidden>Very low input. Check that the microphone is working.</p>
-          <button id="record" class="primary" {% if not speech %}disabled{% endif %}><span class="dot"></span>Start recording</button>
+          <button id="record" class="primary" {% if not speech %}disabled{% endif %}>{{ icon('mic') }}Start recording</button>
           <button id="pause" hidden>Pause</button>
-          <label class="check background"><input type="checkbox" id="background">Transcribe locally while recording</label>
+          <button id="mark" hidden>Mark moment</button>
+          <p class="small" role="status" id="marked"></p>
+          <label class="check background"><input type="checkbox" id="background">Transcribe while recording</label>
           <p class="small" id="backgroundStatus" role="status"></p>
         </div>
         <div id="upload" hidden>
-          <label for="file">Choose a recording</label>
+          <h2>Upload a recording</h2><p>Choose a file on this computer to transcribe locally.</p>
+          <label for="file" class="small">Audio or video file</label>
           <input id="file" type="file" accept="audio/*,.webm,.mp4,.m4a,.opus">
           <p class="small">WAV, MP3, M4A, MP4, OGG, FLAC or WebM</p>
         </div>
         <audio id="player" controls preload="metadata" hidden></audio>
+        <div id="bookmarks" hidden></div>
+        <div id="speechSettings">
         <div class="row language"><label for="language">Spoken language</label><select id="language">
           {% for key,value in languages.items() %}<option value="{{key}}">{{value}}</option>{% endfor %}
         </select></div>
@@ -61,12 +89,15 @@
           <select id="speech">{% for key,name in speech.items() %}<option value="{{key}}">{{name}}</option>{% endfor %}</select>
         </div>
         {% endif %}
-        <p class="small">Up to {{minutes}} minutes or {{max_audio // 1048576}} MiB. Keep this tab open and your computer awake.</p>
+        </div>
+        {% if speech|length > 1 %}<p class="small limits">Small can be faster. For Hindi, try Turbo first.</p>{% endif %}
+        <p class="small limits">Up to {{minutes}} min or {{max_audio // 1048576}} MiB. Keep this tab open and your computer awake.</p>
         <button id="transcribe" class="primary full" hidden {% if not speech %}disabled{% endif %}>Transcribe audio →</button>
       </div>
       <div id="type" hidden>
-        <p>Add an existing transcript or your own session summary. Label the speakers where you can.</p>
+        <h2>Work from text</h2><p>Add an existing transcript or your own session summary. Label the speakers where you can.</p>
         <button id="enter" class="primary full">Enter transcript →</button>
+        {% if not speech %}<p class="small limits">Run Setup Therapy Notes to add recording and audio import.</p>{% endif %}
       </div>
       {% else %}
       <p class="eyebrow">Session excerpt</p>
@@ -76,28 +107,53 @@
       <button id="sample" class="primary">View example transcript →</button>
       {% endif %}
     </article>
-    <aside>
+    <aside class="alternatives">
       {% if demo %}
-      <h2>How it works locally</h2>
-      <p>With consent, record or import audio on your computer. Correct the transcript and compare the draft with the source before saving.</p>
+      <div class="shortcut">
+        <h2>How it works locally</h2>
+        <p>With consent, record or import audio on your computer. Correct the transcript and compare the draft with the source before saving.</p>
+      </div>
       {% else %}
-      <h2>On this computer</h2>
-      <dl>
-        <div><dt>Speech recognition</dt><dd>{{ 'Installed' if speech else 'Setup needed' }}</dd></div>
-        <div><dt>Note model</dt><dd>{{ note_label if notes else 'Setup needed' }}</dd></div>
-      </dl>
-      <p>Session data stays in this workspace until you clear or reload it. The app keeps no session history. Original files and downloads remain on your device.</p>
-      <hr>
-      <h3>First time here?</h3>
-      <p>Walk through a fictional conversation about sleep and work.</p>
-      <button id="sample">Use sample transcript →</button>
+      <div class="shortcut">
+        <svg class="book" viewBox="0 0 126 120" aria-hidden="true">
+          <path fill="#d6e6d7" d="M108 88Q78 126 36 107T14 37Q37-2 80 15T108 88"/>
+          <g transform="rotate(-12 63 61)" stroke="#2c594e" stroke-width="1.8" stroke-linejoin="round">
+            <rect x="32" y="24" width="60" height="79" rx="5" fill="#508573"/>
+            <rect x="30" y="20" width="59" height="79" rx="5" fill="#fffdf3"/>
+            <path d="M40 20v79M26 33h8m-8 13h8m-8 13h8m-8 13h8m-8 13h8" stroke-linecap="round"/>
+            <path d="M50 39h28M50 48h21M50 57h28M50 66h18" stroke="#92aa9b"/>
+          </g>
+          <g transform="rotate(31 87 61)" stroke="#2c594e" stroke-width="1.7" stroke-linejoin="round">
+            <path d="M82 29q5-6 10 0v59l-5 12-5-12Z" fill="#f7bc79"/>
+            <path d="M82 34h10M82 39h10m-10 49h10l-5 12Z" fill="#fffdf3"/>
+            <path d="M85 96h4l-2 4Z" fill="#2c594e"/>
+          </g>
+        </svg>
+        <h2>Quick note</h2>
+        <p>{{ 'Type or dictate' if speech else 'Type' }} directly into a progress, SOAP or DAP note. No session recording needed.</p>
+        <button id="quick">Start a quick note {{ icon('arrow') }}</button>
+      </div>
+      {% if notes %}
+      <div class="example">
+        <h3>{{ icon('sample') }}First time here?</h3>
+        <p>Try a fictional session about sleep and work to see how drafting works.</p>
+        <button id="sample" class="text">Use sample transcript {{ icon('arrow') }}</button>
+      </div>
+      {% endif %}
+      <div class="privacy">
+        {{ icon('lock') }}<div><h3>On this computer</h3>
+        <p>Nothing is autosaved. Clearing or reloading removes this session. Original files and downloads stay on your device.</p>
+        <details><summary>Installed models</summary>
+          <p>Speech · {{ speech.values()|join(', ') or 'Typing only' }}<br>Notes · {{ notes.values()|join(', ') or 'Manual writing' }}</p>
+        </details></div>
+      </div>
       {% endif %}
     </aside>
     </div>
   </section>
   <section id="transcript" hidden>
     <div class="intro"><p class="eyebrow sessionType"></p><h1 tabindex="-1">Check the transcript</h1>
-      <p id="sourceHelp">{{ 'Read the sample before viewing the draft.' if demo else 'Check names, negatives and mixed languages. Add Client or Therapist labels where known. Speech recognition does not identify speakers.' }}</p></div>
+      <p id="sourceHelp">{{ 'Read the sample before viewing the draft.' if demo else 'Check names, negatives and mixed languages. Label speakers where known. The app can’t tell who spoke.' }}</p></div>
     <article class="sheet">
       <div id="replay"></div>
       <label for="source" id="sourceLabel">Session text</label>
@@ -107,59 +163,150 @@
         <div><button data-role="Client">Client</button> <button data-role="Therapist">Therapist</button></div>
       </div>
       {% endif %}
-      <textarea id="source" autocomplete="off" rows="14" maxlength="{{max_text}}" spellcheck="false" {% if demo %}readonly{% endif %}></textarea>
-      <div class="actions">
-        {% if not demo %}<button id="manual">Write manually</button>{% endif %}
-        <button id="generate" class="primary" {% if not demo and not notes %}disabled{% endif %}>{{ 'View draft' if demo and not live else 'Draft note' }} →</button>
+      <textarea id="source" autocomplete="off" rows="10" placeholder="Paste a transcript or type a short session summary here." maxlength="{{max_text}}" spellcheck="false" {% if demo %}readonly{% endif %}></textarea>
+      {% if notes %}
+      <p id="longSource" class="notice small" hidden>Long drafts may take several minutes or time out on a basic laptop. You can write manually with the transcript alongside, or start drafting and type while you wait.</p>
+      <div id="noteModelRow">
+        <div class="row modelChoice">
+          <label for="noteModel">Draft with</label>
+          <select id="noteModel" aria-describedby="modelHelp">{% for key,name in notes.items() %}<option value="{{key}}">{{name}}</option>{% endfor %}</select>
+          <span class="small" id="modelHelp"></span>
+        </div>
+        <label class="check" id="gpuChoice" hidden><input id="gpu" type="checkbox" autocomplete="off"><span>Use <strong id="gpuName"></strong> graphics for this draft? It may be faster. Leave unchecked to use the CPU.</span></label>
       </div>
-      {% if not demo and not notes %}<p>Note setup incomplete. Follow the setup guide or write manually.</p>{% endif %}
+      {% endif %}
+      <div class="actions">
+        {% if not demo %}<button id="back" hidden>Return to note</button><button id="manual" {% if not notes %}class="primary"{% endif %}>Write manually</button>{% endif %}
+        <button id="generate" class="primary" {% if not demo and not notes %}hidden disabled{% endif %}>{{ 'View draft' if demo and not live else 'Draft note' }} →</button>
+      </div>
+      {% if not demo and not notes %}<p>Write manually using the transcript. Install a note model for automatic drafts.</p>{% endif %}
     </article>
   </section>
   <section id="review" hidden>
     <div class="intro"><p class="eyebrow sessionType"></p><h1 tabindex="-1">Review the note</h1>
-      <p>Compare each statement with the full conversation. Check for omissions, speaker mix-ups, safety concerns and agreed actions. AI can miss or invent details.</p></div>
+      <p id="instructions">Compare each statement with the full conversation. Check for omissions, speaker mix-ups, safety concerns and agreed actions. AI can miss or invent details.</p></div>
+    {% if not demo %}
+    <div id="draftStatus" class="row" hidden>
+      <span id="draftTime" hidden></span>
+      <span id="draftMessage" role="status"></span>
+      <button id="stopDraft">Finish manually</button>
+    </div>
+    {% endif %}
     <div class="reviewGrid">
       <aside class="reference">
-        <h2>Session transcript</h2>
+        <div class="row"><h2>Session transcript</h2>{% if not demo %}<button id="revise">Edit transcript</button>{% endif %}</div>
         <div id="listen"></div>
         <label id="filter" class="check" hidden><input type="checkbox" id="onlyMissing">Show only lines the draft did not cite</label>
         <label for="find" class="small">Find in transcript</label>
         <input type="search" id="find" autocomplete="off" placeholder="Search for a word or phrase" spellcheck="false">
+        {% if not demo %}
+        <div id="quoteTools">
+          <p class="small">Select transcript words below to add a quote.</p>
+          <div id="selectionPanel" hidden>
+            <label for="quoteTarget">Add selected quote to</label>
+            <select id="quoteTarget">
+              {% for key,label in sections.items() %}<option value="{{key}}">{{label}}</option>{% endfor %}
+            </select>
+            <p id="selectionPreview"></p>
+            <button id="quoteSelection">Add quote</button>
+            <button id="dismissSelection" class="text">Cancel</button>
+          </div>
+        </div>
+        {% endif %}
         <pre id="original"></pre>
-        {% if not demo %}<button id="revise">Edit transcript</button>{% endif %}
       </aside>
       <article class="sheet">
-        <h2>Progress note</h2>
-        <p class="small" id="reviewHelp">Sources refer to the original draft. Only text in the fields below goes into the Word file. Check any quoted speech for identifiers.</p>
+        {% if not demo %}
+        <div id="formatRow" class="row">
+          <label for="format">Note format</label>
+          <select id="format" data-layouts='{{ layouts|tojson }}'>
+            <option value="progress">Progress note</option>
+            <option value="soap">SOAP</option>
+            <option value="dap">DAP</option>
+          </select>
+        </div>
+        <p class="small" id="formatHelp"></p>
+        {% if speech %}<details id="dictationSettings"><summary>Dictation language and model</summary></details>{% endif %}
+        {% else %}<h2>Progress note</h2>{% endif %}
+        <p class="small" id="reviewHelp">Sources refer to the original draft. Only filled sections are exported. Check quotes for identifiers.</p>
         {% if not demo %}
         <div class="metadata">
           <label>Session date<input id="date" type="date"></label>
-          <label>Client reference<input id="reference" maxlength="80" autocomplete="off"></label>
-          <label>Therapist<input id="therapist" maxlength="80" autocomplete="off"></label>
+          <label>Client reference<input placeholder="Optional ID" id="reference" maxlength="80" autocomplete="off"></label>
+          <label>Therapist<input placeholder="Optional name" id="therapist" maxlength="80" autocomplete="off"></label>
         </div>
         {% endif %}
+        {% if not demo %}
+        <div id="jumpBar" class="row">
+          <select id="jump" aria-label="Jump to a section"></select>
+          <button id="toFinish" class="text">Go to export ↓</button>
+        </div>
+        {% endif %}
+        <div id="sections">
         {% if not demo %}
         <div class="field" id="observationField">
           <label for="observations">Therapist observations</label>
           <textarea id="observations" rows="2" spellcheck="false" autocomplete="off" maxlength="15000" placeholder="Add your own observations here"></textarea>
         </div>
         {% endif %}
+        {% set hints = {
+          'concerns':'What brought the client in today?',
+          'progress':'What has changed since the last visit?',
+          'interventions':'What did you do together?',
+          'response':'How did the client respond?',
+          'safety':'Record the exact discussion and who said what, if relevant.',
+          'plan':'What did you agree to do next, and when?'
+        } %}
         {% for key,label in sections.items() %}
         <div class="field">
           <label for="{{key}}">{{label}}</label>
-          <textarea id="{{key}}" class="note" rows="3" spellcheck="false" autocomplete="off" maxlength="15000" placeholder="No draft here" {% if demo %}readonly{% endif %}></textarea>
+          <textarea id="{{key}}" class="note" rows="3" spellcheck="false" autocomplete="off" maxlength="15000" placeholder="{{ 'No draft here' if demo else hints[key] }}" {% if demo %}readonly{% endif %}></textarea>
           <div id="evidence-{{key}}"></div>
         </div>
         {% endfor %}
         {% if not demo %}
-        <label class="check"><input id="reviewed" type="checkbox">I reviewed the source, corrected the note and checked for missing information.</label>
-        <button id="export" class="primary full" disabled>Download Word note ↓</button>
-        <p class="small">Save to approved private storage. The file is unencrypted.</p>
+        <div class="field" id="assessmentField">
+          <label for="assessment">Therapist assessment</label>
+          <textarea id="assessment" rows="2" spellcheck="false" autocomplete="off" maxlength="15000" placeholder="Your own assessment only"></textarea>
+        </div>
+        {% endif %}
+        </div>
+        {% if not demo %}
+        <div id="finish">
+          <h2>Review &amp; export</h2>
+          <p class="small">Check the wording and any identifying details. Empty sections and source links stay out of the file.</p>
+          <label class="check"><input id="reviewed" type="checkbox"><span id="confirmation">I reviewed the source, corrected the note and checked for missing information.</span></label>
+          <div class="actions">
+            <button id="viewText" disabled>View plain text</button>
+            <button id="export" class="primary" disabled>Download Word note ↓</button>
+          </div>
+          <p class="small">Save to approved private storage. The file is unencrypted.</p>
+          <div id="textPanel" hidden>
+            <label for="plain">Reviewed note</label>
+            <textarea id="plain" readonly rows="10" autocomplete="off" spellcheck="false"></textarea>
+            <p class="small">Your clipboard may keep a history or sync to other devices.</p>
+            <button id="copy">Copy text</button>
+            <span class="small" id="copyStatus" role="status"></span>
+          </div>
+        </div>
         {% else %}<p>Editing and export are available in the local app.</p>{% endif %}
       </article>
     </div>
   </section>
   </fieldset>
+  {% if speech %}
+  <dialog id="dictation" aria-labelledby="dictationTitle">
+    <h2 id="dictationTitle"></h2>
+    <p id="voiceStatus" role="status"></p>
+    <p class="small">Up to 90 seconds. Check the wording before adding it.</p>
+    <textarea id="spoken" aria-label="Check dictation" hidden rows="4" spellcheck="false" autocomplete="off"></textarea>
+    <div class="actions">
+      <button id="cancelVoice">Cancel</button>
+      <button id="stopVoice" class="primary" hidden>Stop dictation</button>
+      <button id="addVoice" class="primary" hidden>Add to note</button>
+    </div>
+  </dialog>
+  {% endif %}
 </main>
 <template id="fixture">{{sample}}</template>
 <footer class="wrap">Therapist review required · Documentation aid only · No diagnosis or risk assessment</footer>

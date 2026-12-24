@@ -29,8 +29,16 @@ TURBO_FILES = {
     "tokenizer.json": "297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd",
     "vocabulary.json": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1",
 }
-QWEN_URL = "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
-QWEN_HASH = "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597"
+NOTE_DOWNLOADS = {
+    "nanbeige-3b": (
+        "https://huggingface.co/Nanbeige/Nanbeige4.3-3B-GGUF/resolve/fe50591c889c2beeb957f0bc39a9bec23783846f/Nanbeige4.3-3B-Q4_K_M.gguf",
+        "13e6af49c47760a4f05cb438ca6d0828ff351f937e9f3fd78ae87a54b23c67d8",
+    ),
+    "qwen35-4b": (
+        "https://huggingface.co/unsloth/Qwen3.5-4B-MTP-GGUF/resolve/86835bf9949e4d14d6860f7910b1340ad4f271a9/Qwen3.5-4B-Q4_K_M.gguf",
+        "3874209241c9a397e2f62cd3f70f80fd2dfbf0dfccb6838416bdb48a714e8630",
+    ),
+}
 RUNTIMES = {
     ("Darwin", "arm64"): (
         "macos-arm64.tar.gz",
@@ -90,11 +98,11 @@ def fetch(url, path, digest):
 
 
 def runtime():
-    if shutil.which(config.SERVER):
+    if shutil.which(config.server_path()):
         print("Using installed llama-server.")
         return
     target = RUNTIMES.get((platform.system(), platform.machine().lower()))
-    if not target or config.SERVER != config.SERVER_NAME:
+    if not target or config.server_path() != config.SERVER_NAME:
         raise SystemExit(
             "Install llama.cpp with llama-server on PATH or set LLAMA_SERVER."
         )
@@ -117,14 +125,53 @@ def runtime():
         server.parent.rename(MODELS / "runtime")
 
 
+def choose_setup():
+    print("""
+Choose what to download. Existing models stay available.
+1  Standard     Whisper Turbo, Qwen 3.5 4B and Nanbeige 4.3 3B (about 7.3 GB)
+2  Compact      Whisper Small only (about 0.5 GB)
+3  Dictation    Whisper Turbo only (about 1.6 GB)
+4  Writing      No model downloads
+Check speech in your working languages. Small made more errors in our Hindi example.
+""")
+    levels = {
+        "1": ("turbo", "both"),
+        "2": ("small", "none"),
+        "3": ("turbo", "none"),
+        "4": ("none", "none"),
+    }
+    while True:
+        option = input("Choose 1–4 or press Enter for standard setup: ").strip() or "1"
+        if option in levels:
+            return levels[option]
+        print("Please enter a number from 1 to 4.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--speech", choices=("small", "turbo", "both"), default="turbo")
+    parser.add_argument(
+        "--speech", choices=("small", "turbo", "both", "none"), default="turbo"
+    )
+    parser.add_argument(
+        "--notes", choices=[*NOTE_DOWNLOADS, "both", "none"], default="both"
+    )
+    parser.add_argument(
+        "--choose", action="store_true", help="Show the interactive setup menu"
+    )
     args = parser.parse_args()
+    if args.choose:
+        args.speech, args.notes = choose_setup()
     MODELS.mkdir(exist_ok=True)
-    runtime()
-    if config.WEIGHTS == MODELS / "notes.gguf":
-        fetch(QWEN_URL, config.WEIGHTS, QWEN_HASH)
+    notes = (
+        list(config.NOTE_MODELS)
+        if args.notes == "both"
+        else ([] if args.notes == "none" else [args.notes])
+    )
+    if notes:
+        runtime()
+    for key in notes:
+        url, digest = NOTE_DOWNLOADS[key]
+        fetch(url, config.NOTE_MODELS[key][1], digest)
     if not config.CUSTOM_SPEECH:
         if args.speech in {"small", "both"}:
             for name, digest in WHISPER_FILES.items():
@@ -132,7 +179,9 @@ def main():
         if args.speech in {"turbo", "both"}:
             for name, digest in TURBO_FILES.items():
                 fetch(TURBO_URL + name, MODELS / "whisper-turbo" / name, digest)
-    if not config.notes_ready() or not config.audio_ready():
+    if (notes and not set(notes).issubset(config.installed_notes())) or (
+        args.speech != "none" and not config.audio_ready()
+    ):
         raise SystemExit("Check your local paths and install requirements-local.txt.")
     print("Ready. Run app.py to start the local workspace.")
 

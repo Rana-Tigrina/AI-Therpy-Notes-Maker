@@ -7,6 +7,7 @@ from asr import LANGUAGES
 from config import config
 from example import SAMPLE
 from routes import api_bp
+from summarizer.docgen import LAYOUTS
 from summarizer.summarizer import SECTIONS
 
 
@@ -24,6 +25,7 @@ def create_app(demo=config.DEMO):
             "pcm.js",
             "background.js",
             "session.js",
+            "editor.js",
         }:
             raise config.WorkflowError("Not found.", 404)
         if request.method == "POST":
@@ -78,10 +80,10 @@ def create_app(demo=config.DEMO):
             live=demo and os.getenv("GEMINI_API_KEY"),
             sample=SAMPLE,
             sections=SECTIONS,
+            layouts=LAYOUTS,
             languages=LANGUAGES,
             speech=config.installed_speech() if not demo else {},
-            note_label=config.NOTE_LABEL,
-            notes=not demo and config.notes_ready(),
+            notes=config.installed_notes() if not demo else {},
             minutes=config.MAX_MINUTES,
             max_audio=config.MAX_AUDIO,
             max_text=config.MAX_TEXT,

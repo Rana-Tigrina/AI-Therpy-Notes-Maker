@@ -1,5 +1,6 @@
 """Produce an allowlisted source archive for a pilot. Never bundle sessions or weights."""
 
+import argparse
 import zipfile
 from pathlib import Path
 
@@ -8,6 +9,7 @@ FILES = [
     "README.md",
     "PILOT.md",
     "REVIEW.md",
+    "BENCHMARK.md",
     "app.py",
     "routes.py",
     "example.py",
@@ -20,14 +22,19 @@ FILES = [
     "asr/__init__.py",
     "summarizer/__init__.py",
     "summarizer/local.py",
+    "summarizer/jobs.py",
+    "summarizer/checks.py",
     "summarizer/docgen.py",
     "summarizer/summarizer.py",
     "templates/index.html",
+    "templates/landscape.svg",
     "static/style.css",
     "static/session.js",
+    "static/editor.js",
     "static/background.js",
     "static/pcm.js",
     "tests/test_app.py",
+    "tests/browser_smoke.py",
     "tests/audio.test.cjs",
     "Setup Therapy Notes.command",
     "Start Therapy Notes.command",
@@ -37,7 +44,12 @@ FILES = [
 
 
 def main():
-    output = ROOT / "dist" / "Therapy-Notes-Pilot.zip"
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--preview", action="store_true", help="Keep the previous pilot archive intact"
+    )
+    name = "Preview" if parser.parse_args().preview else "Pilot"
+    output = ROOT / "dist" / f"Therapy-Notes-{name}.zip"
     output.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for filename in FILES:

@@ -1,9 +1,9 @@
 @echo off
 cd /d "%~dp0"
-echo One-time setup downloads Python packages, local speech and note models and llama.cpp.
+echo One-time setup installs Python packages, then lets you choose your models.
 py -3.12 -m venv .venv || goto failed
 .venv\Scripts\python.exe -m pip install -r requirements-local.txt || goto failed
-.venv\Scripts\python.exe prepare.py || goto failed
+.venv\Scripts\python.exe prepare.py --choose || goto failed
 pause
 exit /b 0
 :failed

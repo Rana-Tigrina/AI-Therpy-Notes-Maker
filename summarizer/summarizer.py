@@ -4,7 +4,9 @@ import json
 import re
 import textwrap
 
-from config.config import MAX_TEXT, WorkflowError
+from config.config import MAX_TEXT, SOURCE_TOKENS, WorkflowError
+
+from .checks import check_wording
 
 SECTIONS = {
     "concerns": "Concerns & context",
@@ -76,9 +78,11 @@ def transcript_lines(text):
 
 
 def encode(lines):
-    # A local language hint helps avoid mistranslating calendar words. Only the
-    # model input is annotated. Evidence and the transcript remain verbatim.
-    text = json.dumps(lines, ensure_ascii=False)
+    # Playback offsets waste tokens and can be mistaken for quantities.
+    # Keep them on the original source lines for review and replay.
+    text = json.dumps(
+        {i: PLAYBACK.sub("", line) for i, line in lines.items()}, ensure_ascii=False
+    )
     for day, hindi in WEEKDAYS.items():
         text = text.replace(hindi, f"{hindi} ({day.title()})")
     return text
@@ -90,9 +94,13 @@ def chunks(lines, count):
     start = 0
     while start < len(pending):
         low, high = start, min(start + 300, len(pending))
+        if count(encode(dict(pending[start:high]))) <= SOURCE_TOKENS:
+            low = high
+        else:
+            high -= 1
         while low < high:
             mid = (low + high + 1) // 2
-            if count(encode(dict(pending[start:mid]))) <= 5300:
+            if count(encode(dict(pending[start:mid]))) <= SOURCE_TOKENS:
                 low = mid
             else:
                 high = mid - 1
@@ -104,6 +112,8 @@ def chunks(lines, count):
         start = max(start + 1, low - 1)
 
 
+PLAYBACK = re.compile(r"^\[\d+:\d+\]\s*")
+INLINE_REFS = re.compile(r" +\(lines? (\d+(?:, *\d+){0,3})\)([.!?]?)$", re.IGNORECASE)
 WEEKDAYS = {
     "monday": "सोमवार",
     "tuesday": "मंगलवार",
@@ -135,9 +145,12 @@ DIAGNOSTIC = re.compile(
     r"\b(?:diagnos\w*|meets? criteria|risk level|(?:low|high|moderate|no) risk)\b",
     re.IGNORECASE,
 )
+DEPRESSION = re.compile(r"\bdepress(?:ion|ed|ive)\b", re.IGNORECASE)
 # A conservative editing rule, never a screen for whether a client is safe.
 SAFETY_LANGUAGE = re.compile(
-    r"\b(?:suicid\w*|homicid\w*|self[- ]?(?:harm|injur)\w*|ideation|safety plan)\b|आत्महत्या|खुदकुशी",
+    r"\b(?:suicid\w*|homicid\w*|self[- ]?(?:harm|injur)\w*|ideation|safety plan|"
+    r"(?:harm|hurt|injur|kill)\w* (?:to )?(?:myself|yourself|himself|herself|themself|themselves))\b"
+    r"|आत्महत्या|खुदकुशी|(?:खुद़?|अपने आप|स्वयं) को (?:नुकसान|चोट|हानि)|स्वतःला इजा",
     re.IGNORECASE,
 )
 TENTATIVE = re.compile(
@@ -174,8 +187,16 @@ def validate(result, lines):
             or any(type(i) is not int or i not in lines for i in refs)
         ):
             raise WorkflowError(INVALID)
+        # Nanbeige sometimes duplicates its structured references in the prose.
+        # Remove only a matching final citation, never a number from the claim.
+        note = note.strip()
+        citation = INLINE_REFS.search(note)
+        if citation:
+            if [n.strip() for n in citation[1].split(",")] != list(map(str, refs)):
+                raise WorkflowError(INVALID)
+            note = note[: citation.start()] + citation[2]
         sources = [{"line": i, "text": lines[i]} for i in sorted(set(refs))]
-        evidence = " ".join(re.sub(r"^\[\d+:\d+\]", "", s["text"]) for s in sources)
+        evidence = " ".join(PLAYBACK.sub("", s["text"]) for s in sources)
         if unsupported_day(note, evidence) or set(re.findall(r"\d+", note)) - set(
             re.findall(r"\d+", evidence)
         ):
@@ -186,6 +207,7 @@ def validate(result, lines):
             continue
         if section != "safety" and (
             DIAGNOSTIC.search(note)
+            or (DEPRESSION.search(note) and not DEPRESSION.search(evidence))
             or (
                 REFUSAL.search(note)
                 and not (REFUSAL.search(evidence) or NEGATIVE.search(evidence))
@@ -211,7 +233,11 @@ def validate(result, lines):
         assigned = re.findall(
             r"(?i)\b(client|patient|therapist|clinician|counsell?or)\b", note
         )
-        if section == "safety" or SAFETY_LANGUAGE.search(note):
+        if (
+            section == "safety"
+            or SAFETY_LANGUAGE.search(note)
+            or SAFETY_LANGUAGE.search(evidence)
+        ):
             # Use direct speech instead of a model-authored risk conclusion.
             note = " ".join("“" + s["text"] + "”" for s in sources)
         elif set(map(role, assigned)) - set(map(role, labels)):
@@ -219,6 +245,17 @@ def validate(result, lines):
                 "“" + s["text"] + "”" for s in sources
             )
         checked = {"section": section, "note": note.strip(), "sources": sources}
+        if section == "plan" and (
+            REFUSAL.search(evidence) or NEGATIVE.search(evidence)
+        ):
+            if not (REFUSAL.search(note) or NEGATIVE.search(note)):
+                yield {
+                    **checked,
+                    "note": "",
+                    "warning": "Plan withheld. The source includes a negative or refusal. Check what was declined and what was agreed.",
+                }
+                continue
+            checked["caution"] = "Check which action was declined and which was agreed."
         if any(
             re.search(r"\b" + day + r"s?\b", note, re.IGNORECASE) for day in WEEKDAYS
         ):
@@ -229,10 +266,10 @@ def validate(result, lines):
             checked["caution"] = (
                 "Check which actions were agreed. A source includes tentative wording."
             )
-        yield checked
+        yield check_wording(checked)
 
 
-def draft(text, model):
+def draft(text, model, progress=None):
     lines = transcript_lines(text)
     items, seen = [], set()
     for group in chunks(lines, model.count):
@@ -261,6 +298,8 @@ def draft(text, model):
             if key not in seen:
                 items.append(item)
                 seen.add(key)
+        if progress:
+            progress(max(group), len(lines))
     if not any(item["note"] for item in items):
         raise WorkflowError(
             "No supported note items returned. Review the transcript or write manually."
@@ -275,8 +314,11 @@ REVIEW_CUES = {
         r"\b(?:better|worse|improv\w*|increas\w*|reduc\w*|less often|more often)\b|बेहतर|सुधार|बढ़|कम हुआ",
         re.IGNORECASE,
     ),
+    "safety": SAFETY_LANGUAGE,
     "plan": re.compile(
-        r"\b(?:I will|I['’]ll|we will|we['’]ll|agreed|decided|follow.up|next session)\b|मिलेंगे|करूँ|करूंग|तय किया",
+        r"\b(?:I will|I['’]ll|we will|we['’]ll|agreed|decided|follow.up|next session|"
+        r"next appointment|meet on|milte hain|karunga|karungi)\b"
+        r"|मिलेंगे|मिलते हैं|मिल सकती|मिल सकता|करूँ|करूंग|तय किया|अगली बार",
         re.IGNORECASE,
     ),
 }

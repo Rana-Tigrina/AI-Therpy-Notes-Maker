@@ -11,34 +11,41 @@ from flask import Blueprint, Response, current_app, jsonify, request, send_file
 from asr import transcribe
 from config.config import WorkflowError
 from example import SAMPLE, public_draft
-from summarizer.docgen import document
-from summarizer.local import local_model
+from summarizer.docgen import document, plain_text
+from summarizer.jobs import cancel, job_id, track
+from summarizer.local import available_gpu, local_model
 from summarizer.summarizer import draft, review_cues, transcript_lines
 
 api_bp = Blueprint("api", __name__)
 busy = Lock()
 
 
-def process(function, *args):
+def process(function, *args, **kwargs):
     if not busy.acquire(blocking=False):
         raise WorkflowError(
             "A session is processing. Wait for it to finish, then retry.", 409
         )
     try:
-        return function(*args)
+        return function(*args, **kwargs)
     finally:
         busy.release()
 
 
 def run_local(function, *args):
-    """Stream whitespace while working so a long inference doesn't time out in the browser."""
-    if request.headers.get("X-Stream") != "1":
+    """Keep long requests alive. Protocol 2 adds numeric progress before the result."""
+    protocol = request.headers.get("X-Stream")
+    if protocol not in {"1", "2"}:
         return jsonify(process(function, *args))
-    result = Queue(maxsize=1)
+    result = Queue()
+
+    def report(done, total=None):
+        result.put({"progress": {"done": done, "total": total}})
+
+    options = {"progress": report} if protocol == "2" else {}
 
     def work():
         try:
-            data = process(function, *args)
+            data = process(function, *args, **options)
         except WorkflowError as error:
             data = {"error": str(error)}
         except Exception as error:  # noqa: BLE001 - redact model and decoder failures at the response boundary
@@ -58,11 +65,15 @@ def run_local(function, *args):
             except Empty:
                 yield b"\n"
             else:
-                yield json.dumps(data, ensure_ascii=False).encode()
-                return
+                yield json.dumps(data, ensure_ascii=False).encode() + b"\n"
+                if "progress" not in data:
+                    return
 
     Thread(target=work, daemon=False).start()
-    return Response(stream(), mimetype="application/json")
+    return Response(
+        stream(),
+        mimetype="application/x-ndjson" if protocol == "2" else "application/json",
+    )
 
 
 def body():
@@ -80,7 +91,14 @@ def demo():
         raise WorkflowError("Only the built-in example is available here.", 403)
     if current_app.config["DEMO"]:
         return jsonify(items=process(public_draft))
-    return run_local(generate, SAMPLE)
+    # Local examples use the same installed-model choices, never user text.
+    return run_local(
+        generate,
+        SAMPLE,
+        request.headers.get("X-Note-Model"),
+        None,
+        request.headers.get("X-Use-GPU") == "1",
+    )
 
 
 @api_bp.post("/api/transcribe")
@@ -96,10 +114,18 @@ def speech():
     )
 
 
-def generate(text):
+@api_bp.get("/api/acceleration")
+def acceleration():
+    if current_app.config["DEMO"]:
+        raise WorkflowError("Not found.", 404)
+    gpu = available_gpu()
+    return jsonify(gpu=gpu[1] if gpu else None)
+
+
+def generate(text, variant=None, identifier=None, use_gpu=False, progress=None):
     lines = transcript_lines(text)
-    with local_model() as model:
-        items = draft(text, model)
+    with track(identifier) as job, local_model(variant, job, use_gpu=use_gpu) as model:
+        items = draft(text, model, progress=progress)
     return {
         "items": items,
         "lines": list(lines.values()),
@@ -109,7 +135,20 @@ def generate(text):
 
 @api_bp.post("/api/draft")
 def notes():
-    return run_local(generate, body().get("text"))
+    payload = body()
+    return run_local(
+        generate,
+        payload.get("text"),
+        payload.get("model"),
+        job_id(payload.get("id")),
+        payload.get("gpu", False),
+    )
+
+
+@api_bp.post("/api/cancel")
+def stop():
+    cancel(job_id(body().get("id")))
+    return jsonify(ok=True)
 
 
 @api_bp.post("/api/export")
@@ -120,3 +159,8 @@ def export():
         download_name="therapy-note.docx",
         mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     )
+
+
+@api_bp.post("/api/text")
+def text_export():
+    return jsonify(text=plain_text(body()))

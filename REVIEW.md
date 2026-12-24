@@ -1,5 +1,7 @@
 # Review and pilot evidence · 23 December 2026
 
+The historical Qwen comparisons below used Qwen3 4B unless a version is given. See the [8 GB CPU results](BENCHMARK.md) for the later nine-case run. The five-case runs below document the earlier pilot and used different runtime settings.
+
 ## What changed
 
 | Area | Finding in the earlier project | Current behavior |
@@ -19,9 +21,9 @@ A [simulation study of ambient scribes](https://www.sciencedirect.com/science/ar
 
 | Candidate | Decision |
 |---|---|
-| [Qwen3 4B Instruct 2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) | Local default. Multilingual, direct instruction responses, [quantized weights](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF). Produced drafts in both English and Hindi-English text tests. |
-| [Nanbeige 4.3 3B](https://huggingface.co/Nanbeige/Nanbeige4.3-3B) | Tested Q4_K_M with thinking disabled. Captured more detail on the sleep example. Failed the mixed-language fixture checks and added statements about missing content. Available as a local GGUF override. |
-| [Qwen3.5 4B](https://huggingface.co/Qwen/Qwen3.5-4B) | Broad multilingual coverage makes this a useful next benchmark. No local accuracy measurement here. |
+| [Qwen3 4B Instruct 2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) | Retired local default. Multilingual, direct instruction responses, [quantized weights](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF). Produced drafts in both English and Hindi-English text tests. |
+| [Nanbeige 4.3 3B](https://huggingface.co/Nanbeige/Nanbeige4.3-3B) | Tested Q4_K_M with thinking disabled. Captured more detail on the sleep example. Failed the mixed-language fixture checks and added statements about missing content. Now installed as a pinned 4-bit option. |
+| [Qwen3.5 4B](https://huggingface.co/Qwen/Qwen3.5-4B) | Tested Q4_K_M on nine initial cases and four additional examples. Now the default 4-bit model. See the [CPU results](BENCHMARK.md) for failures and timing. |
 | [Gemma 3 4B IT](https://huggingface.co/google/gemma-3-4b-it) and [Phi 4 Mini Instruct](https://huggingface.co/microsoft/Phi-4-mini-instruct) | Other instruction-tuned options. Reviewed model cards only. General benchmarks do not establish therapy note quality. |
 | [Sarvam 1 2B](https://huggingface.co/sarvamai/sarvam-1) | Strong Indian-language focus. Its base model needs downstream training for instruction following. |
 
@@ -41,7 +43,7 @@ On the Hindi audio, transcription and summarization made different errors. Qwen 
 
 The machine was an Apple Silicon Mac with Python 3.12. Test speech was synthetic. No real session was used. Times vary with memory pressure, thermal state, competing processes and context length. These examples are deliberately small and are unsuitable for an accuracy rate.
 
-Run `python evaluate.py` for five fictional transcripts with source IDs and a human review checklist. A single warm-model run of the baseline extraction prompt took about 4–10 seconds per case for Qwen and 10–40 seconds for Nanbeige, including a rejected Nanbeige case. Cold start and transcription are additional. A 364-line stress case made from repeated passages took about two minutes in one run. Although both chunks were read, the model duplicated content and conflated two late events. That failure led to an explicit weekday check and uncited-line review.
+Run `python evaluate.py` for nine fictional transcripts with source IDs and a human review checklist. A single warm-model run of the baseline extraction prompt took about 4–10 seconds per case for Qwen and 10–40 seconds for Nanbeige, including a rejected Nanbeige case. Cold start and transcription are additional. A 364-line stress case made from repeated passages took about two minutes in one run. Although both chunks were read, the model duplicated content and conflated two late events. That failure led to an explicit weekday check and uncited-line review.
 
 The initial Qwen tests correctly captured several details but sometimes dropped the phone action or the improvement in sleep. One reversed a request into a refusal. A plan-first prompt improved one example but lost multiple other facts and was rejected. A second local rewrite recovered one missed phone commitment but repeated the false refusal, added redundant scheduling details and still missed a sleep improvement. The default therefore uses a single draft with targeted checks and one retry for invalid output.
 
@@ -52,6 +54,14 @@ In a two-minute browser test, a synthetic Indian-English voice read a role play 
 ### Verification boundaries
 
 The native workflow ran in headless Brave on macOS using loopback, synthetic speech, the real Whisper and Qwen engines and a DOCX reopened with python-docx. The public keyless demo was exercised in a browser and the Gemini request was tested with a mock. No live Gemini call, deployment, clinical session or practitioner time study was performed. Docker Compose configuration was checked. The local Docker daemon was unavailable for an image build.
+
+## Editing and direct notes
+
+A [study of speech recognition and editing](https://pmc.ncbi.nlm.nih.gov/articles/PMC6192791/) informed the explicit correction step. A short dictation goes into a preview and is appended only after the author checks it. A quick note skips session recording and the generative model. The app does not save drafts between sessions.
+
+The [SOAP overview](https://www.ncbi.nlm.nih.gov/books/NBK482263/) and [DAP note handout](https://www.apsu.edu/writingcenter/writing-resources/data-notes-handout.pdf) informed the optional layouts. The field mapping is a convenience for review. A clinician must check the placement of mixed content such as interventions and safety discussion against local documentation requirements. Observations and assessment stay outside the note model.
+
+The same review gate covers Word and plain text. Copying is opt-in. Clipboard history and sync can expose a copy outside the app. Recording bookmarks and source panels stay out of the export. Direct quotations added to editable fields are included. Corrections to the transcript invalidate old citations. Redrafting preserves edited and deliberately cleared sections.
 
 ## Pilot acceptance procedure
 

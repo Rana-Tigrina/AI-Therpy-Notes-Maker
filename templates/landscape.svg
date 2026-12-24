@@ -1,0 +1,48 @@
+<svg viewBox="0 0 680 180" preserveAspectRatio="none" aria-hidden="true" class="landscape">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#dfebe5"/><stop offset=".74" stop-color="#fcebd0"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop stop-color="#edf2e9"/><stop offset=".4" stop-color="#edf2e9" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lake" x2="0" y2="1">
+      <stop stop-color="#f7eaca"/><stop offset="1" stop-color="#99bca9"/>
+    </linearGradient>
+    <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/></filter>
+    <path id="fir" d="M0 0l-2 11 1-1-4 8 3-2-6 10 4-2-7 12 6-3-9 13 7-3-9 12 8-3-10 14 16-4v10h4V62l16 4-10-14 8 3-9-12 7 3-9-13 6 3-7-12 4 2-6-10 3 2-4-8 1 1Z"/>
+    <g id="grove">
+      <use href="#fir" transform="translate(0 26) scale(.72)"/>
+      <use href="#fir" transform="translate(14 8) scale(.91)"/>
+      <use href="#fir" transform="translate(29 32) scale(.59)"/>
+      <use href="#fir" transform="translate(37 20) scale(.82)"/>
+      <use href="#fir" transform="translate(53 37) scale(.6)"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h680v180H0z"/>
+  <circle cx="415" cy="77" r="43" fill="#f5b77e"/>
+  <path fill="#fff7df" opacity=".7" d="M278 65q22-3 40-1 14-6 38-1l52 3H278zm165-23 32-3q20-9 42-1l43 4z"/>
+  <path fill="#c1cdb8" d="M0 57Q76 30 146 62T270 77Q304 66 328 78T393 92Q428 86 451 81T519 55Q560 45 635 74L680 64V149H0Z"/>
+  <path fill="#9cb9a8" d="M0 86Q108 40 193 83C245 115 284 69 357 101S497 96 540 80Q607 57 680 24V147H0Z"/>
+  <path fill="#76a493" d="M0 113Q96 68 197 90T353 113L420 125H0ZM420 126Q473 110 501 110C580 106 596 59 680 58V126Z"/>
+  <path fill="url(#lake)" d="M0 122H680V180H0Z"/>
+  <path stroke="#fff3d7" stroke-width="2" stroke-linecap="round" d="M357 128h106m-80 5h49m-25 5h50m-100 7h45m8 3h22m-17 10h18m-96-23h28m85 16h38m-112 10h19"/>
+  <g fill="#558974">
+    {% for n in range(16) %}<use href="#grove" transform="translate({{480 + n*14}} {{109-n*2.5-(n%3)*7}}) scale({{0.27+(n%4)*0.056}})"/>{% endfor %}
+    <path d="M435 125Q522 124 599 86L680 65V126Z"/>
+  </g>
+  <g fill="#437b68">
+    {% for n in range(13) %}<use href="#grove" transform="translate({{90+n*16}} {{58+n*4-3*(n%4)}}) scale({{0.87-n*0.04}})"/>{% endfor %}
+    <path d="M0 92C211 78 254 119 359 133L0 146Z"/>
+  </g>
+  <g fill="#2c6457">
+    <use href="#grove" transform="translate(591 65) scale(1.2)"/><use href="#grove" transform="translate(631 13) scale(1.95)"/>
+    <use href="#grove" transform="translate(558 98) scale(.65)"/>
+    <use href="#grove" transform="translate(524 113) scale(.55)"/>
+    <path d="M459 152Q534 139 680 104V180H608Z"/>
+  </g>
+  <path fill="#25574b" d="M0 117C128 93 225 155 295 151Q346 153 415 180H0ZM445 180C515 157 562 167 633 135L680 121V180Z"/>
+  <path stroke="#35594e" stroke-width="1.8" fill="none" stroke-linecap="round" d="M276 36q7-1 11 5 2-7 10-9m10 17q5 0 8 4 2-6 7-6m-68 5q4-1 7 3 0-4 5-6"/>
+  <path filter="url(#paper)" opacity=".13" d="M0 0H680V180H0Z"/>
+  <path fill="url(#fade)" d="M0 0H680V180H0Z"/>
+</svg>

@@ -6,6 +6,7 @@ const maxSeconds = Number(document.body.dataset.minutes) * 60;
 const steps = ["start", "transcript", "review"];
 const tabs = document.querySelectorAll("[data-tab]");
 const fields = document.querySelectorAll(".note");
+const recordLabel = Array.from($("record")?.childNodes || []);
 let audio,
   recorder,
   timer,
@@ -23,7 +24,16 @@ function message(text = "") {
   $("message").textContent = text;
   if (text) $("message").scrollIntoView({ block: "center" });
 }
+function checkLength() {
+  if ($("longSource"))
+    $("longSource").hidden = sample || $("source").value.length <= 4500;
+}
+$("source").addEventListener("input", checkLength);
 function show(step) {
+  if (step === "transcript") {
+    checkLength();
+    if (!demo && $("gpu")) checkDevice();
+  }
   message();
   steps.forEach((id, index) => {
     $(id).hidden = id !== step;
@@ -36,7 +46,11 @@ function show(step) {
     .forEach(
       (el) => (el.textContent = sample ? "Fictional example" : "Local session"),
     );
-  if (audio) $(step === "review" ? "listen" : "replay").append($("player"));
+  if (audio)
+    $(step === "review" ? "listen" : "replay").append(
+      $("player"),
+      $("bookmarks"),
+    );
   if (step === "review") document.querySelector(".reference").scrollTop = 0;
   $(step).querySelector("h1").focus();
   window.scrollTo(0, 0);
@@ -47,7 +61,9 @@ function consent() {
   $("consent")?.focus();
   return false;
 }
+let workDetail = "";
 async function run(label, task) {
+  workDetail = "";
   if (pending) return;
   message();
   pending = true;
@@ -58,7 +74,11 @@ async function run(label, task) {
   const start = Date.now();
   const tick = setInterval(() => {
     $("working").textContent =
-      label + " · " + Math.floor((Date.now() - start) / 1000) + " s";
+      label +
+      workDetail +
+      " · " +
+      Math.floor((Date.now() - start) / 1000) +
+      " s";
   }, 1000);
   try {
     await task();
@@ -71,12 +91,33 @@ async function run(label, task) {
     pending = false;
   }
 }
-async function send(url, data) {
-  const headers = demo ? {} : { "X-Stream": "1" };
+async function readUpdates(response, notify) {
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let pendingLine = "";
+  while (true) {
+    const { value, done } = await reader.read();
+    pendingLine += decoder.decode(value, { stream: !done });
+    const rows = pendingLine.split("\n");
+    pendingLine = rows.pop();
+    for (const row of rows) {
+      if (!row.trim()) continue;
+      const data = JSON.parse(row);
+      if (data.progress) notify(data.progress);
+      else return data;
+    }
+    if (done) throw Error("The local response stopped early. Please retry.");
+  }
+}
+async function send(url, data, progress) {
+  const headers = demo ? {} : { "X-Stream": progress ? "2" : "1" };
   let body;
   if (!demo && !sample) {
     if (!$("consent").checked) throw Error("Confirm consent to continue.");
     headers["X-Session-Consent"] = "confirmed";
+  } else if (!demo && url === "/process_demo") {
+    headers["X-Note-Model"] = $("noteModel").value;
+    if (!$("gpuChoice").hidden && $("gpu").checked) headers["X-Use-GPU"] = "1";
   }
   if (data instanceof Blob) {
     headers["Content-Type"] = "application/octet-stream";
@@ -103,11 +144,21 @@ async function send(url, data) {
     );
   }
   if (url === "/api/export") return response.blob();
-  const result = await response.json();
+  const updates =
+    progress &&
+    response.headers.get("Content-Type")?.startsWith("application/x-ndjson");
+  const result = updates
+    ? await readUpdates(response, progress)
+    : await response.json();
   if (result.error) throw Error(result.error);
   return result;
 }
 function release() {
+  if ($("bookmarks")) {
+    $("bookmarks").replaceChildren();
+    $("bookmarks").hidden = true;
+    $("marked").textContent = "";
+  }
   const player = $("player");
   if (player?.hasAttribute("src")) {
     player.pause();
@@ -120,7 +171,6 @@ function release() {
   if ($("transcribe")) $("transcribe").hidden = true;
 }
 function chooseAudio(blob) {
-  release();
   if (!blob?.size || blob.size > maxBytes)
     return message("This recording is empty or exceeds the size limit.");
   audio = blob;
@@ -165,6 +215,7 @@ function stopTracks() {
   recorder?.stream.getTracks().forEach((t) => t.stop());
 }
 function reset() {
+  if (!demo) cancelDraft();
   if (recorder) {
     recorder.onstop = null;
     if (recorder.state !== "inactive") recorder.stop();
@@ -224,13 +275,16 @@ function lockCapture(value) {
   $("background").disabled = value;
   $("language").disabled = $("speech").disabled = value || !!background;
   tabs.forEach((t) => (t.disabled = value));
-  $("sample").disabled = value;
+  if ($("sample")) $("sample").disabled = value;
+  $("quick").disabled = value;
+  $("mark").hidden = !value;
+  $("mark").disabled = true;
   $("consent").disabled = value || !!background;
   $("pause").hidden = !value;
 }
 on("record", async () => {
   if (recorder && recorder.state !== "inactive") {
-    $("record").disabled = true;
+    $("record").disabled = $("pause").disabled = $("mark").disabled = true;
     recorder.stop();
     return;
   }
@@ -281,13 +335,15 @@ on("record", async () => {
       stopTracks();
       lockCapture(false);
       $("record").disabled = false;
+      $("record").classList.remove("live");
       $("record").textContent = "Record again";
       $("micStatus").textContent = "Microphone off · Check playback";
       $("pause").textContent = "Pause";
       chooseAudio(new Blob(parts, { type: recorder.mimeType }));
+      $("bookmarks").hidden = !audio || !$("bookmarks").childElementCount;
     };
     recorder.start(1000);
-    $("pause").disabled = false;
+    $("pause").disabled = $("mark").disabled = false;
     stopMeter = monitor(stream);
     background?.command("resume");
     release();
@@ -297,6 +353,7 @@ on("record", async () => {
     updateClock();
     timer = setInterval(updateClock, 500);
     $("record").textContent = "Stop recording";
+    $("record").classList.add("live");
     $("micStatus").textContent = "Recording on this device";
   } catch {
     discardBackground();
@@ -316,11 +373,13 @@ on("pause", () => {
     recorder.pause();
     since = null;
     background?.command("pause");
+    $("mark").disabled = true;
     $("pause").textContent = "Resume";
     $("micStatus").textContent = "Paused · Microphone connected";
   } else if (recorder.state === "paused") {
     since = performance.now();
     recorder.resume();
+    $("mark").disabled = false;
     background?.command("resume");
     $("pause").textContent = "Pause";
     $("micStatus").textContent = "Recording on this device";
@@ -337,6 +396,7 @@ tabs.forEach((tab) =>
     $("file").value = "";
     $("clock").textContent = "00:00";
     $("micStatus").textContent = "Microphone off";
+    $("record").replaceChildren(...recordLabel);
     tabs.forEach((t) => {
       t.setAttribute("aria-pressed", String(t === tab));
       $(t.dataset.tab).hidden = t !== tab;
@@ -344,6 +404,12 @@ tabs.forEach((tab) =>
     $("capture").hidden = tab.dataset.tab === "type";
   }),
 );
+if (!demo && !$("speech")) {
+  document.querySelector('[data-tab="type"]').click();
+  document
+    .querySelectorAll('[data-tab="mic"], [data-tab="upload"]')
+    .forEach((tab) => (tab.disabled = true));
+}
 $("file")?.addEventListener("change", (e) => {
   message();
   if (!consent()) {
@@ -351,6 +417,7 @@ $("file")?.addEventListener("change", (e) => {
     release();
     return;
   }
+  release();
   chooseAudio(e.target.files[0]);
 });
 on("transcribe", () => {
@@ -361,10 +428,25 @@ on("transcribe", () => {
     async () => {
       let result = await background?.result(recordedSeconds);
       discardBackground();
-      if (!result) result = await send("/api/transcribe", audio);
+      if (!result)
+        result = await send("/api/transcribe", audio, ({ done }) => {
+          workDetail =
+            " Processed " +
+            Math.floor(done / 60) +
+            " min " +
+            (done % 60) +
+            " s of audio.";
+        });
       $("source").value = result.text;
+      const languageNames = new Intl.DisplayNames(["en"], { type: "language" });
       $("sourceLabel").textContent =
-        "Transcript · Language code " + result.language;
+        "Transcript · " +
+        result.language
+          .split(", ")
+          .map((code) =>
+            /^[a-z]{2,3}$/.test(code) ? languageNames.of(code) : code,
+          )
+          .join(", ");
       show("transcript");
       if (result.text.length > $("source").maxLength) {
         message(
@@ -378,6 +460,7 @@ on("enter", () => {
   if (consent()) {
     active = true;
     show("transcript");
+    $("source").focus({ preventScroll: true });
   }
 });
 on("sample", () => {
@@ -397,10 +480,13 @@ on("sample", () => {
       "Read-only example. Check the draft against the original text.";
     document
       .querySelectorAll(
-        ".metadata, #observationField, #review .check, #export, #export + p",
+        ".metadata, #observationField, #assessmentField, #formatRow, #dictationSettings, #jumpBar, #quoteTools, #finish, .dictate",
       )
       .forEach((e) => (e.hidden = true));
-    fields.forEach((el) => (el.readOnly = true));
+    fields.forEach((el) => {
+      el.readOnly = true;
+      el.placeholder = "No draft here";
+    });
   }
   show("transcript");
 });
@@ -422,10 +508,10 @@ document.querySelectorAll("[data-role]").forEach((button) => {
   });
 });
 
-function renderTranscript(items, lines) {
+function renderTranscript(items, lines, preserveSearch = false) {
   const original = $("original");
   $("filter").hidden = !lines;
-  $("find").value = "";
+  if (!preserveSearch) $("find").value = "";
   lines = lines || $("source").value.split("\n");
   const cited = new Set(
     items
@@ -433,13 +519,15 @@ function renderTranscript(items, lines) {
       .flatMap((item) => item.sources.map((s) => s.line)),
   );
   const renderLines = () => {
+    if (!demo) clearQuote();
     original.replaceChildren();
     const term = $("find").value.trim().toLowerCase();
     lines.forEach((text, index) => {
       if (term && !text.toLowerCase().includes(term)) return;
       if ($("onlyMissing").checked && cited.has(index + 1)) return;
       const row = document.createElement("span");
-      row.textContent = index + 1 + " · " + text;
+      row.dataset.number = index + 1;
+      row.textContent = text;
       original.append(row);
     });
     if (!original.childElementCount)
@@ -453,28 +541,35 @@ function renderTranscript(items, lines) {
   renderLines();
 }
 
-function render(items, lines, cues = {}) {
-  renderTranscript(items, lines);
+function render(items, lines, cues = {}, arriving = false) {
+  if (!demo && !sample && !arriving) prepareEditor();
+  renderTranscript(items, lines, arriving);
   fields.forEach((field) => {
     const matches = items.filter((i) => i.section === field.id);
-    field.value = matches
+    const suggestion = matches
       .map((i) => i.note)
       .filter(Boolean)
       .join("\n");
+    const container = $("evidence-" + field.id);
+    container.replaceChildren();
+    if (field.dataset.edited) {
+      keepEdit(container, suggestion, field);
+    } else field.value = suggestion;
     field.rows = Math.min(
       12,
       Math.max(3, Math.ceil(field.value.length / 55) + 1),
     );
-    const container = $("evidence-" + field.id);
-    container.replaceChildren();
     const extra = cues[field.id] || [];
     if (extra.length) {
       const check = document.createElement("details");
       check.className = "cue";
       check.open = extra.length <= 3;
       const heading = document.createElement("summary");
-      const topic =
-        field.id === "plan" ? "possible actions" : "possible changes";
+      const topic = {
+        plan: "possible actions or proposals",
+        progress: "possible changes",
+        safety: "exact wording and speaker",
+      }[field.id];
       heading.textContent =
         "Check for " +
         topic +
@@ -487,14 +582,19 @@ function render(items, lines, cues = {}) {
         const quote = document.createElement("p");
         quote.textContent = number + " · " + lines[number - 1];
         check.append(quote);
+        if (!demo && !sample) quoteButton(check, field, lines[number - 1]);
       }
       container.append(check);
     }
-    let claim = 0;
     matches.forEach((item) => {
       const details = document.createElement("details");
       const summary = document.createElement("summary");
-      summary.textContent = item.warning || "Source for statement " + ++claim;
+      const numbers = item.sources.map((source) => source.line);
+      summary.textContent =
+        item.warning ||
+        (numbers.length === 1
+          ? "View source · Line "
+          : "View sources · Lines ") + numbers.join(", ");
       if (item.warning || item.caution) {
         details.open = true;
         details.className = "notice";
@@ -509,41 +609,34 @@ function render(items, lines, cues = {}) {
         const p = document.createElement("p");
         p.textContent = source.line + " · " + source.text;
         details.append(p);
+        if (item.warning && !demo && !sample)
+          quoteButton(details, field, source.text);
         const stamp = source.text.match(/^\[(\d+):(\d+)\]/);
         if (audio && stamp) {
           const replay = document.createElement("button");
           replay.textContent = "Play from " + stamp[0];
-          replay.onclick = () => {
-            $("player").currentTime = Math.max(
-              0,
-              Number(stamp[1]) * 60 + Number(stamp[2]) - 1,
-            );
-            $("player")
-              .play()
-              .catch(() =>
-                message("Use the audio player to check this source."),
-              );
-          };
+          replay.onclick = () =>
+            playAt(Number(stamp[1]) * 60 + Number(stamp[2]) - 1);
           details.append(replay);
         }
       }
       container.append(details);
     });
   });
-  if (!demo) invalidate();
-  show("review");
+  if (!demo && !sample) {
+    invalidate();
+    updateJumps();
+  }
+  if (!arriving) show("review");
 }
 on("generate", () => {
   if (!$("source").value.trim()) return message("Enter session text first.");
   $("player")?.pause();
+  if (!sample) return startDraft();
   run(
-    demo
-      ? "Opening the example…"
-      : "Drafting locally. Keep this tab open while the model reads your transcript.",
+    demo ? "Opening the example…" : "Drafting the example locally…",
     async () => {
-      const result = sample
-        ? await send("/process_demo")
-        : await send("/api/draft", { text: $("source").value });
+      const result = await send("/process_demo");
       render(result.items, result.lines, result.cues);
     },
   );
@@ -552,49 +645,26 @@ on("manual", () => {
   $("player").pause();
   render([]);
 });
-on("revise", () => {
-  if (
-    confirm(
-      "Return to the transcript? This clears draft sections and their edits. Your observations and session details will stay.",
-    )
-  ) {
-    $("player").pause();
-    fields.forEach((el) => (el.value = ""));
-    show("transcript");
-  }
-});
-function invalidate() {
-  $("reviewed").checked = false;
-  $("export").disabled = true;
+
+function playAt(seconds) {
+  const player = $("player");
+  player.currentTime = Math.max(0, seconds);
+  player
+    .play()
+    .catch(() => message("Use the audio player to check this source."));
 }
-$("review").addEventListener("input", (e) => {
-  if (!demo && (e.target.closest(".field") || e.target.closest(".metadata")))
-    invalidate();
+on("mark", () => {
+  if (recorder?.state !== "recording") return;
+  const seconds = Math.floor(timeNow());
+  const button = document.createElement("button");
+  button.textContent =
+    "↺ " +
+    Math.floor(seconds / 60) +
+    ":" +
+    String(seconds % 60).padStart(2, "0");
+  button.title = "Replay from five seconds before this moment";
+  button.onclick = () => playAt(seconds - 5);
+  $("bookmarks").append(button);
+  $("marked").textContent =
+    "Marked " + button.textContent.slice(2) + " for replay";
 });
-$("reviewed")?.addEventListener(
-  "change",
-  () => ($("export").disabled = !$("reviewed").checked),
-);
-on("export", () =>
-  run("Preparing your Word file…", async () => {
-    const notes = Object.fromEntries(
-      Array.from(fields, (f) => [f.id, f.value]),
-    );
-    notes.observations = $("observations").value;
-    const file = await send("/api/export", {
-      notes,
-      reviewed: $("reviewed").checked,
-      date: $("date").value,
-      reference: $("reference").value,
-      therapist: $("therapist").value,
-    });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(file);
-    link.download = "therapy-note.docx";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-    message(
-      "Download requested. Check your saved document, then clear this session.",
-    );
-  }),
-);

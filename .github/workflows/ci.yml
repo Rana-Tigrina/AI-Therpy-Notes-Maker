@@ -38,6 +38,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -v
           node --check static/session.js
+          node --check static/editor.js
           node --test tests/audio.test.cjs
           python package_pilot.py
 

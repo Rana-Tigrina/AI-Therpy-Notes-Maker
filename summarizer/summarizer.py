@@ -286,7 +286,8 @@ def review_cues(lines, items):
         cited = {
             source["line"]
             for item in items
-            if item["section"] == section and item["note"]
+            # Safety lines are always listed, even when the note quotes them.
+            if section != "safety" and item["section"] == section and item["note"]
             for source in item["sources"]
         }
         numbers = [

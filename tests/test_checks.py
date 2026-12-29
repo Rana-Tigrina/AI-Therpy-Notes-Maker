@@ -14,7 +14,7 @@ from measure_checks import DATA, score
 from summarizer.docgen import document
 from summarizer.safety import needs_reading
 from summarizer.speakers import roles
-from summarizer.summarizer import draft, transcript_lines, validate
+from summarizer.summarizer import draft, review_cues, transcript_lines, validate
 
 
 def check(note, *lines, section="concerns", refs=None):
@@ -174,6 +174,13 @@ class TestSafetyLines(unittest.TestCase):
         reply = client.post("/api/cues", json=data, headers={"X-Session-Consent": "confirmed"})
         self.assertEqual(reply.json["cues"]["safety"], [2])
         self.assertEqual(len(reply.json["lines"]), 2)
+
+    def test_a_line_already_quoted_in_the_note_is_still_listed(self):
+        lines = transcript_lines("Client: I'm not thinking of ending my life.")
+        entry = {"section": "safety", "lines": [1], "note": "Denied such thoughts."}
+        items = list(validate({"items": [entry]}, lines))
+        self.assertTrue(items[0]["note"])
+        self.assertEqual(review_cues(lines, items)["safety"], [1])
 
     def test_a_safety_line_is_only_ever_quoted(self):
         kept = check("The client is at low risk.", "Client: I'm not thinking of ending my life.")

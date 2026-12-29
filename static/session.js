@@ -115,9 +115,18 @@ async function send(url, data, progress) {
   if (!demo && !sample) {
     if (!$("consent").checked) throw Error("Confirm consent to continue.");
     headers["X-Session-Consent"] = "confirmed";
-  } else if (!demo && url === "/process_demo") {
-    headers["X-Note-Model"] = $("noteModel").value;
-    if (!$("gpuChoice").hidden && $("gpu").checked) headers["X-Use-GPU"] = "1";
+  } else if (!demo) {
+    // The sample session is read-only, so nothing real can be sent with this.
+    headers["X-Session-Consent"] = "fictional";
+    if (url === "/process_demo") {
+      headers["X-Note-Model"] = $("noteModel")?.value || "scripted";
+      if ($("gpuChoice") && !$("gpuChoice").hidden && $("gpu").checked)
+        headers["X-Use-GPU"] = "1";
+    }
+  }
+  if (data === "live") {
+    headers["X-Draft"] = "live";
+    data = null;
   }
   if (data instanceof Blob) {
     headers["Content-Type"] = "application/octet-stream";
@@ -476,17 +485,16 @@ on("sample", () => {
     $("manual").hidden = $("revise").hidden = $("speakerTools").hidden = true;
     $("sourceHelp").textContent =
       "This fictional example is read-only. Clear the session to start your own.";
-    $("reviewHelp").textContent =
-      "Read-only example. Check the draft against the original text.";
+    if ($("scripted")) {
+      $("scripted").hidden = $("scripted").disabled = false;
+      $("noteModel").value = "scripted";
+      $("noteModel").dispatchEvent(new Event("change"));
+    } else $("generate").textContent = "See the checked draft →";
+    $("generate").hidden = false;
+    if ($("noModel")) $("noModel").hidden = true;
     document
-      .querySelectorAll(
-        ".metadata, #observationField, #assessmentField, #formatRow, #dictationSettings, #jumpBar, #quoteTools, #finish, .dictate",
-      )
+      .querySelectorAll("#dictationSettings, .dictate")
       .forEach((e) => (e.hidden = true));
-    fields.forEach((el) => {
-      el.readOnly = true;
-      el.placeholder = "No draft here";
-    });
   }
   show("transcript");
 });
@@ -541,8 +549,59 @@ function renderTranscript(items, lines, preserveSearch = false) {
   renderLines();
 }
 
+// Lines a therapist should read whether or not the draft used them.
+function showMustRead(cues, lines) {
+  const box = $("mustRead");
+  const found = cues?.safety || [];
+  box.replaceChildren();
+  box.hidden = !cues;
+  if (!cues) return;
+  const heading = document.createElement("strong");
+  heading.textContent = found.length
+    ? "Read before signing · " +
+      found.length +
+      (found.length === 1 ? " line" : " lines")
+    : "No line matched the safety word list";
+  const limit = document.createElement("p");
+  limit.className = "small";
+  limit.textContent = found.length
+    ? "Found by a word list, not a risk check. It misses some lines, so read the whole transcript."
+    : "That does not mean there was nothing. The list misses some lines, so read the whole transcript.";
+  box.append(heading);
+  for (const number of found) {
+    const quote = document.createElement("p");
+    quote.textContent = number + " · " + lines[number - 1];
+    box.append(quote);
+    if (!demo) quoteButton(box, $("safety"), lines[number - 1]);
+  }
+  box.append(limit);
+}
+function showSummary(result) {
+  const box = $("checkSummary");
+  const passed = result.items.filter((i) => i.note).length;
+  const held = result.items.length - passed;
+  const parts = [];
+  if (result.items.length)
+    parts.push(
+      passed +
+        (passed === 1 ? " sentence" : " sentences") +
+        " passed the checks and " +
+        held +
+        (held === 1 ? " was" : " were") +
+        " held back for you to decide. The checks miss some mistakes.",
+    );
+  if (result.scripted)
+    parts.unshift("Prewritten draft with 4 planted mistakes. The checks are real.");
+  for (const [from, to] of result.skipped || [])
+    parts.push(
+      "Lines " + from + " to " + to + " could not be drafted. Read them yourself.",
+    );
+  box.textContent = parts.join(" ");
+  box.hidden = !parts.length;
+}
+
 function render(items, lines, cues = {}, arriving = false) {
-  if (!demo && !sample && !arriving) prepareEditor();
+  if (!demo && !arriving) prepareEditor();
   renderTranscript(items, lines, arriving);
   fields.forEach((field) => {
     const matches = items.filter((i) => i.section === field.id);
@@ -559,7 +618,8 @@ function render(items, lines, cues = {}, arriving = false) {
       12,
       Math.max(3, Math.ceil(field.value.length / 55) + 1),
     );
-    const extra = cues[field.id] || [];
+    // Safety lines have their own box above the note.
+    const extra = field.id === "safety" ? [] : cues[field.id] || [];
     if (extra.length) {
       const check = document.createElement("details");
       check.className = "cue";
@@ -568,7 +628,6 @@ function render(items, lines, cues = {}, arriving = false) {
       const topic = {
         plan: "possible actions or proposals",
         progress: "possible changes",
-        safety: "exact wording and speaker",
       }[field.id];
       heading.textContent =
         "Check for " +
@@ -582,7 +641,7 @@ function render(items, lines, cues = {}, arriving = false) {
         const quote = document.createElement("p");
         quote.textContent = number + " · " + lines[number - 1];
         check.append(quote);
-        if (!demo && !sample) quoteButton(check, field, lines[number - 1]);
+        if (!demo) quoteButton(check, field, lines[number - 1]);
       }
       container.append(check);
     }
@@ -591,15 +650,27 @@ function render(items, lines, cues = {}, arriving = false) {
       const summary = document.createElement("summary");
       const numbers = item.sources.map((source) => source.line);
       summary.textContent =
-        item.warning ||
-        (numbers.length === 1
-          ? "View source · Line "
-          : "View sources · Lines ") + numbers.join(", ");
+        (item.warning ? "Held back · " : "View source · ") +
+        (numbers.length === 1 ? "Line " : "Lines ") +
+        numbers.join(", ");
       if (item.warning || item.caution) {
         details.open = true;
         details.className = "notice";
       }
       details.append(summary);
+      if (item.warning) {
+        const reason = document.createElement("strong");
+        reason.textContent = item.warning;
+        details.append(reason);
+        if (item.suggestion) {
+          const wording = document.createElement("p");
+          wording.className = "heldText";
+          wording.textContent = "The draft said: " + item.suggestion;
+          details.append(wording);
+          if (!demo)
+            quoteButton(details, field, item.suggestion, "Use this sentence");
+        }
+      }
       if (item.caution) {
         const hint = document.createElement("strong");
         hint.textContent = item.caution;
@@ -609,7 +680,7 @@ function render(items, lines, cues = {}, arriving = false) {
         const p = document.createElement("p");
         p.textContent = source.line + " · " + source.text;
         details.append(p);
-        if (item.warning && !demo && !sample)
+        if (item.warning && !demo)
           quoteButton(details, field, source.text);
         const stamp = source.text.match(/^\[(\d+):(\d+)\]/);
         if (audio && stamp) {
@@ -623,7 +694,7 @@ function render(items, lines, cues = {}, arriving = false) {
       container.append(details);
     });
   });
-  if (!demo && !sample) {
+  if (!demo) {
     invalidate();
     updateJumps();
   }
@@ -633,18 +704,30 @@ on("generate", () => {
   if (!$("source").value.trim()) return message("Enter session text first.");
   $("player")?.pause();
   if (!sample) return startDraft();
+  openSample();
+});
+function openSample(mode) {
   run(
-    demo ? "Opening the example…" : "Drafting the example locally…",
+    mode ? "Drafting the sample with Gemini…" : "Opening the sample draft…",
     async () => {
-      const result = await send("/process_demo");
+      const result = await send("/process_demo", mode);
       render(result.items, result.lines, result.cues);
+      showMustRead(result.cues, result.lines);
+      showSummary(result);
     },
   );
-});
-on("manual", () => {
-  $("player").pause();
-  render([]);
-});
+}
+on("live", () => openSample("live"));
+on("manual", () =>
+  run("Opening the editor…", async () => {
+    $("player").pause();
+    const text = $("source").value;
+    const found = text.trim() ? await send("/api/cues", { text }) : null;
+    render([]);
+    showSummary({ items: [] });
+    showMustRead(found?.cues, found?.lines);
+  }),
+);
 
 function playAt(seconds) {
   const player = $("player");

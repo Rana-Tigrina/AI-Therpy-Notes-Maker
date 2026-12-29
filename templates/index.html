@@ -101,9 +101,9 @@
       </div>
       {% else %}
       <p class="eyebrow">Session excerpt</p>
-      <h2>Sleep after a shift change</h2>
-      <blockquote>“Since my shift changed, I keep thinking about work at bedtime.”</blockquote>
-      <p>{{ 'The sample text will be sent to Google Gemini to draft a note.' if live else 'This guided preview uses a prewritten note. No model runs here.' }}</p>
+      <h2>Deadlines, sleep and family</h2>
+      <blockquote>“I tried the breathing four times. Sorry, twice, not four.”</blockquote>
+      <p>See a draft with four planted mistakes, and what the checks do with each one. The draft is prewritten. The checks are the real ones.</p>
       <button id="sample" class="primary">View example transcript →</button>
       {% endif %}
     </article>
@@ -133,13 +133,11 @@
         <p>{{ 'Type or dictate' if speech else 'Type' }} directly into a progress, SOAP or DAP note. No session recording needed.</p>
         <button id="quick">Start a quick note {{ icon('arrow') }}</button>
       </div>
-      {% if notes %}
       <div class="example">
         <h3>{{ icon('sample') }}First time here?</h3>
-        <p>Try a fictional session about sleep and work to see how drafting works.</p>
+        <p>Open a fictional session. It shows four planted mistakes being caught{{ '' if notes else ', and needs no model' }}.</p>
         <button id="sample" class="text">Use sample transcript {{ icon('arrow') }}</button>
       </div>
-      {% endif %}
       <div class="privacy">
         {{ icon('lock') }}<div><h3>On this computer</h3>
         <p>Nothing is autosaved. Clearing or reloading removes this session. Original files and downloads stay on your device.</p>
@@ -169,7 +167,7 @@
       <div id="noteModelRow">
         <div class="row modelChoice">
           <label for="noteModel">Draft with</label>
-          <select id="noteModel" aria-describedby="modelHelp">{% for key,name in notes.items() %}<option value="{{key}}">{{name}}</option>{% endfor %}</select>
+          <select id="noteModel" aria-describedby="modelHelp">{% for key,name in notes.items() %}<option value="{{key}}">{{name}}</option>{% endfor %}<option value="scripted" id="scripted" hidden disabled>Prewritten draft with planted mistakes</option></select>
           <span class="small" id="modelHelp"></span>
         </div>
         <label class="check" id="gpuChoice" hidden><input id="gpu" type="checkbox" autocomplete="off"><span>Use <strong id="gpuName"></strong> graphics for this draft? It may be faster. Leave unchecked to use the CPU.</span></label>
@@ -177,9 +175,10 @@
       {% endif %}
       <div class="actions">
         {% if not demo %}<button id="back" hidden>Return to note</button><button id="manual" {% if not notes %}class="primary"{% endif %}>Write manually</button>{% endif %}
-        <button id="generate" class="primary" {% if not demo and not notes %}hidden disabled{% endif %}>{{ 'View draft' if demo and not live else 'Draft note' }} →</button>
+        {% if live %}<button id="live">Draft live with Gemini</button>{% endif %}
+        <button id="generate" class="primary" {% if not demo and not notes %}hidden{% endif %}>{{ 'See the checked draft' if demo else 'Draft note' }} →</button>
       </div>
-      {% if not demo and not notes %}<p>Write manually using the transcript. Install a note model for automatic drafts.</p>{% endif %}
+      {% if not demo and not notes %}<p id="noModel">Write manually using the transcript. Install a note model for automatic drafts.</p>{% endif %}
     </article>
   </section>
   <section id="review" hidden>
@@ -228,6 +227,8 @@
         <p class="small" id="formatHelp"></p>
         {% if speech %}<details id="dictationSettings"><summary>Dictation language and model</summary></details>{% endif %}
         {% else %}<h2>Progress note</h2>{% endif %}
+        <p id="checkSummary" role="status" hidden></p>
+        <div id="mustRead" class="cue" hidden></div>
         <p class="small" id="reviewHelp">Sources refer to the original draft. Only filled sections are exported. Check quotes for identifiers.</p>
         {% if not demo %}
         <div class="metadata">

@@ -658,3 +658,10 @@ body[data-mode="demo"] .welcome { margin-bottom: 24px; }
 @media (prefers-reduced-motion: reduce) {
   #draftTime::before, #working::before { animation: none; }
 }
+
+#checkSummary { margin: 0 0 14px; font-size: .92rem; }
+#mustRead { margin-bottom: 18px; max-height: none; }
+#mustRead strong { color: #79471e; }
+#mustRead p { margin: 8px 0; }
+#sections .notice .heldText { font-style: italic; margin: 6px 0; }
+#sections .notice button { margin: 2px 8px 8px 0; padding: 5px 12px; min-height: 36px; font-size: .87rem; color: var(--green); }

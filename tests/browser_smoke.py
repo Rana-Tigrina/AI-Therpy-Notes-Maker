@@ -58,7 +58,7 @@ def main():
         page.check("#consent")
         page.click("#enter")
         variants = page.locator("#noteModel option").evaluate_all(
-            "items => items.map(o => o.value)"
+            "items => items.filter(o => !o.disabled).map(o => o.value)"
         )
         assert set(variants) <= {"qwen35-4b", "nanbeige-3b"}
         if variants:
@@ -78,6 +78,7 @@ def main():
         page.click('[data-role="Therapist"]')
         assert page.input_value("#source") == "[00:03] Therapist: <b>example</b>"
         page.click("#manual")
+        page.wait_for_selector("#review")
         assert page.locator("#original b").count() == 0
         page.evaluate("""() => {
             const r=document.createRange();
@@ -282,9 +283,17 @@ def main():
             page.check("#gpu")
             page.click("#generate")
             page.wait_for_selector("#review")
-            assert page.is_hidden("#finish")
-            assert page.locator("#plan").evaluate("field => field.readOnly")
+            assert page.is_visible("#finish")
             page.unroute("**/process_demo")
+            page.click("#clear")
+            page.wait_for_selector("#consent")
+        # The prewritten sample works with no model: four mistakes stay out.
+        page.click("#sample")
+        page.click("#generate")
+        page.wait_for_selector("#review")
+        assert "diary" not in page.input_value("#plan")
+        assert "4 were held back" in page.inner_text("#checkSummary")
+        assert "hurting myself" in page.inner_text("#mustRead")
         page.goto(public)
         page.click("#sample")
         page.click("#generate")

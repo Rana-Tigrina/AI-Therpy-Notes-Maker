@@ -5,7 +5,9 @@ let lastSource = "";
 if ($("noteModel")) {
   const explain = () => {
     $("modelHelp").textContent =
-      $("noteModel").value === "nanbeige-3b"
+      $("noteModel").value === "scripted"
+        ? "No model runs. Four of its nine sentences are wrong on purpose."
+        : $("noteModel").value === "nanbeige-3b"
         ? "May take longer. Check mixed-language passages closely."
         : "Check when changes happened and look for missed details.";
   };
@@ -151,12 +153,14 @@ async function startDraft() {
     );
     if (activeDraft !== id) return;
     render(result.items, result.lines, result.cues, true);
+    showMustRead(result.cues, result.lines);
+    showSummary(result);
     const needsSpeakers = result.items.some((item) =>
-      item.note.startsWith("Speaker unconfirmed"),
+      item.caution?.startsWith("The transcript does not say who"),
     );
     draftState(
       needsSpeakers
-        ? "Draft ready. Some speakers could not be verified. Check the quoted lines, or edit the transcript to label speakers and draft again. Your edits were kept."
+        ? "Draft ready. The transcript does not say who spoke. Label the speakers and draft again for better checks. Your edits were kept."
         : "Draft ready. Check all sections. Your edits have been kept.",
       false,
     );
@@ -168,6 +172,10 @@ async function startDraft() {
         " Continue manually or edit the transcript to retry. Any earlier wording is unchanged.",
       false,
     );
+    // The lines to read do not depend on the model.
+    send("/api/cues", { text: $("source").value })
+      .then((found) => showMustRead(found.cues, found.lines))
+      .catch(() => {});
   } finally {
     if (activeDraft === id) activeDraft = null;
   }
@@ -260,7 +268,7 @@ function clearQuote() {
   $("selectionPreview").textContent = "";
 }
 document.addEventListener("selectionchange", () => {
-  if (sample || $("review").hidden) return;
+  if ($("review").hidden) return;
   const selection = window.getSelection();
   if (!selection?.rangeCount || selection.isCollapsed) return;
   const range = selection.getRangeAt(0);
@@ -279,13 +287,13 @@ on("quoteSelection", () => {
   clearQuote();
   field.closest(".field").scrollIntoView({ block: "start" });
 });
-function quoteButton(parent, field, text) {
+function quoteButton(parent, field, text, label) {
   const button = document.createElement("button");
-  button.textContent = "Add as quote";
+  button.textContent = label || "Add as quote";
   button.onclick = () => {
-    if (!appendText(field, "“" + text + "”"))
-      return message("Shorten the section before adding this quote.");
-    button.textContent = "Quote added";
+    if (!appendText(field, label ? text : "“" + text + "”"))
+      return message("Shorten the section before adding this.");
+    button.textContent = "Added";
     button.disabled = true;
   };
   parent.append(button);

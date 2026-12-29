@@ -16,7 +16,7 @@ from app import create_app
 from asr import decode, decode_blocks
 from config import config
 from config.config import WorkflowError
-from example import SAMPLE
+from example import DEMO, SAMPLE
 from summarizer.docgen import FIELDS, LAYOUTS
 from summarizer.jobs import track
 from summarizer.local import available_gpu, device_args
@@ -162,17 +162,14 @@ class TestLocal(unittest.TestCase):
         self.assertEqual(asr.call_args.args[1], "hi")
 
     @patch.dict(os.environ, {"GEMINI_API_KEY": "unused", "ASR_BACKEND": "gemini"})
-    @patch("example.public_draft")
+    @patch("example.live_draft")
     @patch("config.config.notes_ready", return_value=False)
     def test_no_fallback(self, ready, remote):
-        for url in ("/api/draft", "/process_demo"):
-            r = self.c.post(
-                url,
-                headers=CONSENT,
-                json={"text": SAMPLE} if url != "/process_demo" else None,
-            )
-            self.assertEqual(r.status_code, 503)
-            self.assertNotIn("items", r.json)
+        r = self.c.post("/api/draft", headers=CONSENT, json={"text": SAMPLE})
+        self.assertEqual(r.status_code, 503)
+        self.assertNotIn("items", r.json)
+        # Without a model the example is prewritten. It never goes online.
+        self.assertTrue(self.c.post("/process_demo").json["scripted"])
         remote.assert_not_called()
 
     def test_service_error_redacted(self):
@@ -476,7 +473,7 @@ class TestLocal(unittest.TestCase):
             "/process_demo", headers={"X-Note-Model": "nanbeige-3b", "X-Use-GPU": "1"}
         )
         self.assertEqual(r.status_code, 200)
-        self.assertEqual(r.json["lines"], SAMPLE.splitlines())
+        self.assertEqual(r.json["lines"], DEMO.splitlines())
         local.assert_called_once_with("nanbeige-3b", None, use_gpu=True)
         self.assertEqual(self.c.post("/process_demo", data="custom").status_code, 403)
 
@@ -544,11 +541,18 @@ class TestDemo(unittest.TestCase):
                 ]
             }
         ).encode()
-        r = self.c.post("/process_demo?text=secret", headers={"X-Language": "secret"})
+        r = self.c.post(
+            "/process_demo?text=secret",
+            headers={"X-Language": "secret", "X-Draft": "live"},
+        )
         self.assertEqual(r.status_code, 200)
         data = urlopen.call_args.args[0].data
         self.assertNotIn(b"secret", data)
-        self.assertIn(b"shift changed", data)
+        self.assertIn(b"deadline", data)
+        # A failing service gives a clear message, not a crash.
+        urlopen.side_effect = OSError("offline")
+        r = self.c.post("/process_demo", headers={"X-Draft": "live"})
+        self.assertEqual(r.status_code, 503)
 
 
 class TestChecks(unittest.TestCase):
@@ -567,8 +571,8 @@ class TestChecks(unittest.TestCase):
             "Sleep improved after 1 day (line 1).",
             "Sleep improved (lines 1, 2).",
         ]:
-            with self.assertRaises(WorkflowError):
-                list(validate({"items": [item(note)]}, lines))
+            checked = list(validate({"items": [item(note)]}, lines))
+            self.assertFalse(any(entry["note"] for entry in checked), note)
 
     def test_playback_offsets_only_appear_in_evidence(self):
         source = "[01:42] Client: Sleep improved."
@@ -576,8 +580,8 @@ class TestChecks(unittest.TestCase):
         checked = draft(source, model)
         self.assertEqual(checked[0]["sources"][0]["text"], source)
         self.assertNotIn("01:42", model.requests[0][1])
-        with self.assertRaises(WorkflowError):
-            list(validate({"items": [item("42 days.")]}, {1: source}))
+        checked = next(validate({"items": [item("42 days.")]}, {1: source}))
+        self.assertFalse(checked["note"])
 
     def test_short_input_needs_only_one_token_count(self):
         model = Model({"items": [item()]})
@@ -592,9 +596,11 @@ class TestChecks(unittest.TestCase):
             {"items": [], "extra": 1},
             {"items": "bad"},
             {"items": [item()] * 11},
-        ] + [
-            {"items": [entry]}
-            for entry in (
+        ]:
+            with self.subTest(bad=bad), self.assertRaises(WorkflowError):
+                list(validate(bad, {1: "[00:03] Slept better."}))
+        # One unusable entry is dropped or held. The good one next to it stays.
+        for entry in (
                 item(lines=[]),
                 item(lines=[True]),
                 item(lines=[2]),
@@ -604,12 +610,15 @@ class TestChecks(unittest.TestCase):
                 item(note="3 hours"),
                 item(note=" "),
                 item(note=[]),
-                {},
-                None,
-            )
-        ]:
-            with self.subTest(bad=bad), self.assertRaises(WorkflowError):
-                list(validate(bad, {1: "[00:03] Slept better."}))
+            {},
+            None,
+        ):
+            with self.subTest(bad=entry):
+                both = {"items": [entry, item()]}
+                checked = list(validate(both, {1: "[00:03] Slept better."}))
+                self.assertEqual(
+                    [i["note"] for i in checked if i["note"]], ["Sleep improved."]
+                )
 
     def test_safety_keeps_exact_words(self):
         text = "Client: My brother, not me."
@@ -651,15 +660,15 @@ class TestChecks(unittest.TestCase):
         self.assertIn("मंगलवार (Tuesday)", model.requests[0][1])
         self.assertIn("शुक्रवार (Friday)", model.requests[0][1])
         self.assertEqual(checked[0]["sources"][0]["text"], source)
-        self.assertIn("caution", checked[0])
-        with self.assertRaises(WorkflowError):
-            list(validate({"items": [item("Mondays.", section="plan")]}, {1: source}))
+        wrong = {"items": [item("Mondays.", section="response")]}
+        self.assertIn("day", next(validate(wrong, {1: source}))["warning"])
 
     def test_day_must_be_in_citation(self):
         result = {"items": [item("Follow up on Friday.", section="plan")]}
-        with self.assertRaises(WorkflowError):
-            list(validate(result, {1: "Not this week.", 2: "Friday."}))
-        self.assertEqual(len(list(validate(result, {1: "शुक्रवार"}))), 1)
+        checked = next(validate(result, {1: "Not this week.", 2: "Friday."}))
+        self.assertIn("day", checked["warning"])
+        checked = next(validate(result, {1: "हाँ, शुक्रवार को मिलूँगी।"}))
+        self.assertEqual(checked["note"], "Follow up on Friday.")
 
     def test_withhold_reversed_request_and_diagnostic_claims(self):
         for note in (
@@ -669,8 +678,9 @@ class TestChecks(unittest.TestCase):
         ):
             result = {"items": [item(note)]}
             checked = list(validate(result, {1: "Client: Can we meet?"}))
-            self.assertEqual(checked[0]["note"], "")
-            self.assertIn("warning", checked[0])
+            self.assertFalse(any(i["note"] for i in checked), note)
+            # A made-up diagnosis is never offered back for one-click use.
+            self.assertFalse(any("criteria" in i.get("suggestion", "") for i in checked))
         result = {"items": [item("Client declined.")]}
         self.assertTrue(next(validate(result, {1: "Client: No, not today."}))["note"])
 
@@ -714,9 +724,8 @@ class TestChecks(unittest.TestCase):
             ("Therapist: Shall we meet?", "None explicitly stated.", "response"),
         ]:
             result = {"items": [item(text, section)]}
-            checked = next(validate(result, {1: source}))
-            self.assertEqual(checked["note"], "")
-            self.assertIn("warning", checked)
+            checked = list(validate(result, {1: source}))
+            self.assertFalse(any(i["note"] for i in checked), text)
         committed = next(
             validate(
                 {"items": [item("Client will walk for ten minutes.", "plan")]},
@@ -727,7 +736,9 @@ class TestChecks(unittest.TestCase):
 
     def test_possible_plan_is_flagged(self):
         result = {"items": [item("Will take a walk.", section="plan")]}
-        self.assertIn("caution", next(validate(result, {1: "I want to take a walk."})))
+        checked = next(validate(result, {1: "I want to take a walk."}))
+        self.assertFalse(checked["note"])
+        self.assertEqual(checked["suggestion"], "Will take a walk.")
 
     def test_plan_cannot_silently_drop_a_refusal(self):
         lines = transcript_lines(SAMPLE)
@@ -738,14 +749,13 @@ class TestChecks(unittest.TestCase):
         )
         checked = next(validate({"items": [wrong]}, lines))
         self.assertFalse(checked["note"])
-        self.assertIn("refusal", checked["warning"])
+        self.assertIn("turned something down", checked["warning"])
         self.assertIn(6, review_cues(lines, [checked])["plan"])
         corrected = item(
             "Client declined the diary and will put the phone away.", "plan", [6, 8]
         )
         checked = next(validate({"items": [corrected]}, lines))
         self.assertEqual(checked["note"], corrected["note"])
-        self.assertIn("caution", checked)
 
     def test_unsupported_depression_label_is_withheld(self):
         result = {"items": [item("Client feels depressed.", "concerns")]}
@@ -757,8 +767,7 @@ class TestChecks(unittest.TestCase):
     def test_unattributed(self):
         result = {"items": [item("Client said sleep improved.")]}
         checked = list(validate(result, {1: "[00:01] Slept better."}))
-        self.assertIn("Speaker unconfirmed", checked[0]["note"])
-        self.assertNotIn("Client", checked[0]["note"])
+        self.assertIn("does not say who spoke", checked[0]["caution"])
 
     def test_empty_or_invalid_not_success(self):
         for model in (Model({"items": []}), Model({}, {})):

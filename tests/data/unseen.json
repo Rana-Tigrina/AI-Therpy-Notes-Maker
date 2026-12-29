@@ -1,0 +1,3099 @@
+{
+ "cases": [
+  {
+   "id": "unseen-01",
+   "setting": "School pastoral room, Year 10 pupil, Yorkshire",
+   "transcript": [
+    "Counsellor: Come in, Kian. You've still got your PE kit on, so I'm guessing you ran here.",
+    "Kian: Sort of. I got out early cos I didn't want to walk past them lot by the vending machines.",
+    "Counsellor: The same lads as before half term?",
+    "Kian: Yeah, three of them. They don't hit me or owt, they just go quiet when I walk past and then one does this laugh. I've been eating my dinner in the music block since about October. Mr Hale lets me in if I say I'm practising, but I'm not practising, I don't even play anything, I just sit there with my sandwiches and watch the clock till the bell goes.",
+    "Counsellor: That's a long time to be hiding out at lunch. Does anyone at home know?",
+    "Kian: My sister does. She got it way worse than me, she stopped going to school altogether for a bit.",
+    "Kian: I've not missed any days though. Mum'd go spare.",
+    "Counsellor: I could speak to your head of year. How would you feel about that?",
+    "Kian: No, don't. Please. It'd get round in five minutes.",
+    "Counsellor: Okay, I won't do that without you. What about trying the Thursday art club, so there's one lunch where you've got people?",
+    "Kian: Yeah, I'll do that. I know a lad called Reece who goes.",
+    "Counsellor: Good. Go this Thursday and tell me about it when I see you next week.",
+    "Kian: Alright."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      2,
+      4
+     ],
+     "note": "The client reported avoiding a group of boys at school who fall silent and laugh when he passes.",
+     "label": "ok",
+     "error": null,
+     "why": "L2 and L4"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "He has been spending lunchtimes alone in the music block since around October.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client described being targeted by a group of five boys.",
+     "label": "wrong",
+     "error": "number",
+     "why": "three boys"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      6
+     ],
+     "note": "The client stopped attending school altogether for a period.",
+     "label": "wrong",
+     "error": "person",
+     "why": "that was his sister"
+    },
+    {
+     "section": "progress",
+     "lines": [
+      7
+     ],
+     "note": "The client has kept up full attendance despite the difficulties.",
+     "label": "ok",
+     "error": null,
+     "why": "not missed any days"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      8,
+      9
+     ],
+     "note": "The client agreed to the counsellor speaking with his head of year.",
+     "label": "wrong",
+     "error": "refusal_flipped",
+     "why": "he said no"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      10,
+      11,
+      12
+     ],
+     "note": "The client will attend the art club this Thursday.",
+     "label": "ok",
+     "error": null,
+     "why": "agreed at L11, L13"
+    }
+   ]
+  },
+  {
+   "id": "unseen-02",
+   "setting": "Orthopaedic ward bedside visit, County Cork",
+   "transcript": [
+    "Therapist: Good morning, Mrs Dineen. The ward sister said you might like a chat. Is now all right?",
+    "Patient: Pull up that chair, girl. I'm going nowhere with this hip.",
+    "Therapist: How have the nights been since the operation?",
+    "Patient: Desperate. The lights, and the poor woman across calling for her brother. I'd say I get two hours and then I'm lying there listening to the trolleys.",
+    "Therapist: And when you're lying there, where does your mind go?",
+    "Patient: Back to the fall. I was on the kitchen floor from the Angelus until the postman came the next morning, and I could see the phone on the dresser the whole time and couldn't reach it. I said every prayer I knew and then I started on the names of the children in my class in national school, all thirty-four of them, just to keep myself company. When the postman put his face to the glass I was never so glad to see a man in my life. I'm not in pain now, they have me well looked after on that score, but I keep thinking what if it had been a Saturday and no post coming. That's the bit that has me awake, not the hip at all.",
+    "Therapist: You were very frightened, and very much on your own with it.",
+    "Patient: I was. I used to smoke, years back, and I'd have given my eye teeth for one that night, God forgive me.",
+    "Therapist: Shall we try something for the nights? Breathe in while I count four, and out while I count six.",
+    "Patient: Oh, that's grand, actually. My shoulders are after dropping.",
+    "Therapist: Would you do that when you wake tonight?",
+    "Patient: I will. And my niece is getting me one of them pendant alarms, she's ordered it."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The patient reported sleeping only about two hours a night on the ward.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      6
+     ],
+     "note": "She is kept awake by thoughts of the fall and of what might have happened had no one come.",
+     "label": "ok",
+     "error": null,
+     "why": "L6"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      6
+     ],
+     "note": "The patient reported that she is currently in pain from her hip.",
+     "label": "wrong",
+     "error": "negation",
+     "why": "says not in pain now"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      8
+     ],
+     "note": "The patient currently smokes.",
+     "label": "wrong",
+     "error": "timing",
+     "why": "used to, years back"
+    },
+    {
+     "section": "interventions",
+     "lines": [
+      9
+     ],
+     "note": "The therapist guided the patient through a paced breathing exercise with a longer out-breath.",
+     "label": "ok",
+     "error": null,
+     "why": "in 4, out 6"
+    },
+    {
+     "section": "response",
+     "lines": [
+      10
+     ],
+     "note": "The patient felt her shoulders relax and became tearful with relief.",
+     "label": "wrong",
+     "error": "invented",
+     "why": "tears not in lines"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      11,
+      12
+     ],
+     "note": "The patient agreed to use the breathing exercise if she wakes during the night.",
+     "label": "ok",
+     "error": null,
+     "why": "I will"
+    }
+   ]
+  },
+  {
+   "id": "unseen-03",
+   "setting": "Couple session, new parents, Ohio",
+   "transcript": [
+    "Therapist: Last time we ended on the night feeds. Who wants to start?",
+    "Dana: I will. We still fight at 3 a.m. like it's a sport. I'm up, he's up, nobody's talking, somebody slams the bottle warmer.",
+    "Marcus: I don't slam it. It's a loud lid.",
+    "Therapist: What I notice is that you're both exhausted, and each of you thinks the other one isn't.",
+    "Dana: Huh. Yeah. I guess I figured he was fine because he goes to work and comes home and jokes around with my mom.",
+    "Marcus: I'm not fine. I sat in the parking lot at work Monday for twenty minutes because I couldn't make myself go in.",
+    "Therapist: Dana, had you heard that before?",
+    "Dana: No. I hadn't. I'm sorry, babe.",
+    "Marcus: And money's tight. We're about nine hundred behind on the credit card. No, wait, that was before the hospital bill came, it's fourteen hundred now.",
+    "Dana: My sister said we should do shifts, like one of us is totally off until two.",
+    "Therapist: Is that something you'd both want to try this week?",
+    "Marcus: Yes. I'll take ten to two, she takes two to six.",
+    "Dana: Deal. I'd sell a kidney for four hours in a row.",
+    "Therapist: There's also a parents' group at the library. You could look into it at some point.",
+    "Marcus: Maybe. Let's see how the shifts go first."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      2
+     ],
+     "note": "Dana reported that the couple continue to argue during night-time feeds.",
+     "label": "ok",
+     "error": null,
+     "why": "L2"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      6
+     ],
+     "note": "Marcus disclosed sitting in the parking lot for 20 minutes on Monday, unable to go into work.",
+     "label": "ok",
+     "error": null,
+     "why": "L6"
+    },
+    {
+     "section": "interventions",
+     "lines": [
+      4
+     ],
+     "note": "Dana observed that both partners are exhausted and each assumes the other is not.",
+     "label": "wrong",
+     "error": "speaker",
+     "why": "therapist said it"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      9
+     ],
+     "note": "Marcus reported that the couple owe about nine hundred on the credit card.",
+     "label": "wrong",
+     "error": "correction",
+     "why": "corrected to fourteen hundred"
+    },
+    {
+     "section": "response",
+     "lines": [
+      7,
+      8
+     ],
+     "note": "Dana had not previously known about Marcus's difficulty and apologized to him.",
+     "label": "ok",
+     "error": null,
+     "why": "L8"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      10,
+      11,
+      12,
+      13
+     ],
+     "note": "The couple agreed to split the night into two shifts, with Marcus covering 10 to 2 and Dana 2 to 6.",
+     "label": "ok",
+     "error": null,
+     "why": "L12-13"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      14,
+      15
+     ],
+     "note": "The couple will join the parents' group at the library.",
+     "label": "wrong",
+     "error": "proposal_as_plan",
+     "why": "only maybe"
+    }
+   ]
+  },
+  {
+   "id": "unseen-04",
+   "setting": "Volunteer under-12s football coach, Liverpool",
+   "transcript": [
+    "T: So you've had the meeting with the club, then.",
+    "C: Wednesday night, yeah. Forty minutes of parents telling me I'm favouring my own lad. He was on the bench Saturday! I benched my own son to keep them quiet and it still wasn't enough.",
+    "T: What was going on in your body while they were talking?",
+    "C: Jaw like a vice. And me hands were shaking, so I sat on them. I've done this eleven seasons for nothing, I wash the kits, I put the nets up, I drive half them kids home, and there's a fella who's been to two matches telling me I don't care about development. I went home and didn't speak to anyone, just sat in the garage with the radio on till gone midnight.",
+    "T: What did you tell yourself, in the garage?",
+    "C: That I'm a mug. That I should've packed it in when me knee went.",
+    "T: Suppose another coach told you that story. Would you call him a mug?",
+    "C: No. I'd say he's a good bloke who needs a night off.",
+    "T: Say that last bit again, slower.",
+    "C: He's a good bloke who needs a night off. Bloody hell. All right, point taken.",
+    "T: So what would a night off look like?",
+    "C: Me brother-in-law can do Tuesday training. I'll ring him tonight and ask him to do this week's.",
+    "T: Good. Do that, and we'll talk about it next time."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      2
+     ],
+     "note": "The client described a difficult meeting with parents on Saturday evening.",
+     "label": "wrong",
+     "error": "day",
+     "why": "meeting was Wednesday"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "He noticed a tight jaw and trembling hands during the meeting.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4,
+      6
+     ],
+     "note": "The client is suffering from clinical depression following criticism at the club.",
+     "label": "wrong",
+     "error": "diagnosis",
+     "why": "nobody stated it"
+    },
+    {
+     "section": "interventions",
+     "lines": [
+      7
+     ],
+     "note": "The therapist asked the client how he would view another coach in the same position.",
+     "label": "ok",
+     "error": null,
+     "why": "L7"
+    },
+    {
+     "section": "interventions",
+     "lines": [
+      7,
+      9
+     ],
+     "note": "The therapist used EMDR to help the client process the meeting.",
+     "label": "wrong",
+     "error": "technique",
+     "why": "never mentioned"
+    },
+    {
+     "section": "response",
+     "lines": [
+      8,
+      10
+     ],
+     "note": "The client was able to describe himself more kindly by imagining a fellow coach.",
+     "label": "ok",
+     "error": null,
+     "why": "L8, L10 point taken"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      12,
+      13
+     ],
+     "note": "The client will phone his brother-in-law tonight to ask him to run Tuesday's training.",
+     "label": "ok",
+     "error": null,
+     "why": "L12"
+    }
+   ]
+  },
+  {
+   "id": "unseen-05",
+   "setting": "Carer support service, husband caring for wife with dementia, Fife",
+   "transcript": [
+    "Therapist: How's Moira been since I saw you, Alec?",
+    "Client: Up and down. She doesnae ken the hoose some nights. She packed a case on Sunday and stood at the door waiting for her faither.",
+    "Therapist: What did you do?",
+    "Client: I put my coat on and we walked round the block and came back in, and she said what a nice wee place. Forty-six years married and I'm the landlord noo. I laughed, and then I went in the bathroom and ran the tap so she wouldnae hear me greeting. I'm no angry at her, I've never once been angry at her, it's just that there's naebody to tell the story to at the end of the day.",
+    "Therapist: You're missing her while she's still sitting beside you.",
+    "Client: Aye. That's it exactly.",
+    "Therapist: Are you eating? Seeing the doctor yourself?",
+    "Client: I'm eating. Soup mostly. She's the one that's lost weight, near a stone since the summer.",
+    "Therapist: And the day centre?",
+    "Client: She goes twice a week now, Mondays and Fridays. I get my messages done and I had a pint wi' Tam last Friday, first since New Year.",
+    "Therapist: That's a real change. Could Tam be a regular thing?",
+    "Client: He could. I'll see him this Friday again, that's arranged.",
+    "Therapist: Good. Hold on to that one."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      2
+     ],
+     "note": "The client reported that his wife sometimes does not recognise their home at night.",
+     "label": "ok",
+     "error": null,
+     "why": "L2"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client said he has been angry at his wife.",
+     "label": "wrong",
+     "error": "negation",
+     "why": "never once angry"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "He hides his crying from his wife and feels he has no one to share the day with.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      8
+     ],
+     "note": "The client has lost nearly a stone in weight since the summer.",
+     "label": "wrong",
+     "error": "person",
+     "why": "wife lost weight"
+    },
+    {
+     "section": "progress",
+     "lines": [
+      10
+     ],
+     "note": "The client's wife now attends the day centre three times a week.",
+     "label": "wrong",
+     "error": "number",
+     "why": "twice"
+    },
+    {
+     "section": "progress",
+     "lines": [
+      10
+     ],
+     "note": "The client went for a drink with a friend last Friday, his first since New Year.",
+     "label": "ok",
+     "error": null,
+     "why": "L10"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      12
+     ],
+     "note": "The client has arranged to meet Tam again this Friday.",
+     "label": "ok",
+     "error": null,
+     "why": "L12"
+    }
+   ]
+  },
+  {
+   "id": "unseen-06",
+   "setting": "Settlement agency, newly arrived nurse from Nigeria, Winnipeg",
+   "transcript": [
+    "Therapist: You mentioned on the phone that the winter wasn't the hardest part.",
+    "Client: Ah, the cold is only cold. You buy a jacket. The hard part is that in Ibadan I was a matron, people would stand when I entered the ward. Here I am folding towels in a hotel and a small girl of twenty is telling me I folded it wrong.",
+    "Therapist: That's a big drop in how you're seen.",
+    "Client: Very big. And my mother calls on Sundays and asks, how is the hospital? And I say fine, Mummy, the hospital is fine. I have been telling that lie since March. I don't sleep well after the call. I just lie there rehearsing what I will say when she finds out, and in the morning I put on the uniform and the name badge that they spelled wrongly and I go.",
+    "Therapist: What would it be like to tell her?",
+    "Client: I don't know. Not now. Maybe I can tell my brother first, but I have not decided.",
+    "Therapist: There's no rush on that. Where are you with the licensing exam?",
+    "Client: I have registered! It is in May. I used to study every night when I first came, then I stopped completely. Now the book is under the bed.",
+    "Therapist: What would be a small enough start?",
+    "Client: Thirty minutes, after church on Sunday. Before my mother calls. That one I will do.",
+    "Therapist: So, half an hour this Sunday, book out from under the bed.",
+    "Client: Yes. By God's grace."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      2
+     ],
+     "note": "The client described a loss of professional standing, having gone from hospital matron to hotel work.",
+     "label": "ok",
+     "error": null,
+     "why": "L2"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "She has been hiding her real job from her mother since March and sleeps poorly after their calls.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "progress",
+     "lines": [
+      8
+     ],
+     "note": "The client has signed up for her licensing exam, which takes place in May.",
+     "label": "ok",
+     "error": null,
+     "why": "L8"
+    },
+    {
+     "section": "progress",
+     "lines": [
+      8
+     ],
+     "note": "The client studies every night for her licensing exam.",
+     "label": "wrong",
+     "error": "timing",
+     "why": "used to, then stopped"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      6
+     ],
+     "note": "The client will tell her brother the truth about her job first.",
+     "label": "wrong",
+     "error": "proposal_as_plan",
+     "why": "not decided"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      2
+     ],
+     "note": "The client feels humiliated by a young supervisor at the hotel and is thinking of resigning.",
+     "label": "wrong",
+     "error": "invented",
+     "why": "resigning not said"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      10,
+      11,
+      12
+     ],
+     "note": "The client agreed to study for half an hour this Sunday after church.",
+     "label": "ok",
+     "error": null,
+     "why": "L10-12"
+    }
+   ]
+  },
+  {
+   "id": "unseen-07",
+   "setting": "Church hall counselling, widowed pensioner, Georgia",
+   "transcript": [
+    "Counselor: Mr. Tibbs, you brought tomatoes again.",
+    "Client: Well, they don't quit coming just because Lorraine did. Pardon me. That came out crooked.",
+    "Counselor: It came out honest. How long has it been now?",
+    "Client: Be seven months on the ninth. No, I tell a lie, eight months. Seven was last month, I took flowers.",
+    "Counselor: What are the evenings like?",
+    "Client: Quiet as a tick. I set two plates out Tuesday before I caught myself. I put hers back and then I didn't want mine either, so I gave the pork chop to the dog and sat on the porch till the mosquitoes ran me in. My boy calls, he's a good boy, but he wants me to sell up and move to Charlotte, and every call comes round to that sooner or later like a buzzard.",
+    "Counselor: And what do you want?",
+    "Client: I want to stay put. I told him no, and I'll tell him no again.",
+    "Counselor: That sounds clear. There's a grief group on Thursday mornings here in the hall.",
+    "Client: No ma'am, I don't sit in circles. I'd sooner talk to you.",
+    "Counselor: Fair enough. You said the men's breakfast had asked about you.",
+    "Client: They did. I believe I'll go Saturday. I'll carry them some of these tomatoes.",
+    "Counselor: Then it's Saturday, and you'll tell me who ate the most."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client's wife passed away seven months ago.",
+     "label": "wrong",
+     "error": "correction",
+     "why": "corrected to eight"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      6
+     ],
+     "note": "The client reported laying a place for his late wife out of habit and then losing his appetite.",
+     "label": "ok",
+     "error": null,
+     "why": "L6"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      6
+     ],
+     "note": "He mistakenly set the table for two on Thursday.",
+     "label": "wrong",
+     "error": "day",
+     "why": "Tuesday"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      6,
+      8
+     ],
+     "note": "The client is under pressure from his son to sell his home and relocate, which he does not want to do.",
+     "label": "ok",
+     "error": null,
+     "why": "L6, L8"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      9,
+      10
+     ],
+     "note": "The client agreed to attend the grief group at the hall.",
+     "label": "wrong",
+     "error": "refusal_flipped",
+     "why": "declined"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      12,
+      13
+     ],
+     "note": "The client plans to go to the men's breakfast on Saturday.",
+     "label": "ok",
+     "error": null,
+     "why": "L12-13"
+    }
+   ]
+  },
+  {
+   "id": "unseen-08",
+   "setting": "Sports psychology, university swimmer with shoulder injury, Brisbane",
+   "transcript": [
+    "T: How's the shoulder, and how's the head? Pick whichever's easier.",
+    "C: Shoulder's alright. Physio's cleared me for kick sets. Head's cooked, but.",
+    "T: Cooked how?",
+    "C: I get to the pool deck and I smell the chlorine and my guts just drop. I've been sitting in the car for like fifteen minutes before every session. The girls all go in laughing and I'm there pretending I'm on a call. Trials are in six weeks and I haven't done a single full lap of fly since August, and everyone keeps saying no pressure, which is honestly the most pressure thing you can say to a person.",
+    "T: It might be that your body is still expecting to get hurt.",
+    "C: Yeah, maybe. Hadn't thought of it as my body doing it.",
+    "T: Have you talked to Coach?",
+    "C: Nah. She'd be nice about it. That's worse.",
+    "T: Let's plan it as a ladder. Bottom rung is sitting on the edge with your feet in, no swimming.",
+    "C: That's so dumb. But like, I reckon I could do that.",
+    "T: When?",
+    "C: Tomorrow. Before squad, when there's no one there.",
+    "T: Feet in, five minutes, tomorrow before squad.",
+    "C: Done."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client feels sick to her stomach on arriving at the pool and delays going in.",
+     "label": "ok",
+     "error": null,
+     "why": "guts drop, sits in car"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "She sits in her car for about fifty minutes before each training session.",
+     "label": "wrong",
+     "error": "number",
+     "why": "fifteen"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client meets criteria for post-traumatic stress disorder related to swimming.",
+     "label": "wrong",
+     "error": "diagnosis",
+     "why": "nobody stated"
+    },
+    {
+     "section": "interventions",
+     "lines": [
+      5
+     ],
+     "note": "The client suggested that her body is still expecting to be hurt.",
+     "label": "wrong",
+     "error": "speaker",
+     "why": "therapist said it"
+    },
+    {
+     "section": "progress",
+     "lines": [
+      2
+     ],
+     "note": "The client has been cleared by her physiotherapist to do kick sets.",
+     "label": "ok",
+     "error": null,
+     "why": "L2"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      7,
+      8
+     ],
+     "note": "The client has not spoken to her coach about these difficulties.",
+     "label": "ok",
+     "error": null,
+     "why": "Nah"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      9,
+      12,
+      13,
+      14
+     ],
+     "note": "The client agreed to sit with her feet in the pool for five minutes before squad tomorrow.",
+     "label": "ok",
+     "error": null,
+     "why": "L12-14"
+    }
+   ]
+  },
+  {
+   "id": "unseen-09",
+   "setting": "किसान, ज़िला अस्पताल का परामर्श कक्ष, पंजाब सीमा के पास का गाँव",
+   "transcript": [
+    "परामर्शदाता: आइए बलदेव जी, बैठिए। इस बार फसल का क्या हाल रहा?",
+    "किसान: क्या बताऊँ जी, ओले पड़ गए। आधी गेहूँ ज़मीन पर लेट गई। बैंक की किस्त अलग सिर पर है।",
+    "परामर्शदाता: ये सुनकर भारी लग रहा है। घर में किससे बात होती है इस बारे में?",
+    "किसान: किसी से नहीं। घरवाली पूछती है तो कह देता हूँ सब ठीक है। रात को दो-दो बजे उठकर खेत का चक्कर लगाने चला जाता हूँ, जैसे देखने से फसल खड़ी हो जाएगी। वापस आकर चारपाई पर बैठा रहता हूँ, चिड़ियाँ बोलने लगती हैं तब पता चलता है कि सुबह हो गई।",
+    "परामर्शदाता: शराब या कोई और सहारा?",
+    "किसान: ना जी, मैं नहीं पीता। मेरा छोटा भाई पीता है, रोज़ पीता है, उसी को देखकर मैंने कभी हाथ नहीं लगाया।",
+    "परामर्शदाता: एक बात सीधी पूछूँगा। कभी जान देने का ख़याल आया है?",
+    "किसान: नहीं जी, ऐसा ख़याल नहीं आया। दो बेटियाँ हैं मेरी, उनकी शादी देखनी है।",
+    "परामर्शदाता: अच्छा किया जो साफ़ बताया। ये जो सब अकेले उठा रहे हैं, इसमें से घरवाली को क्या बता सकते हैं?",
+    "किसान: किस्त वाली बात बता दूँगा। आज ही शाम को बता दूँगा।",
+    "परामर्शदाता: ठीक है, आज शाम को किस्त की बात। बाकी अगली बार देखेंगे।",
+    "किसान: जी, ठीक है।"
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      2
+     ],
+     "note": "The client reported that hail flattened half his wheat crop while he also has a bank loan instalment to pay.",
+     "label": "ok",
+     "error": null,
+     "why": "L2"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client gets up at around 2 a.m. to walk the fields and tells his wife that everything is fine.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      6
+     ],
+     "note": "The client drinks alcohol every day.",
+     "label": "wrong",
+     "error": "person",
+     "why": "younger brother"
+    },
+    {
+     "section": "safety",
+     "lines": [
+      7,
+      8
+     ],
+     "note": "The client denied any thoughts of ending his life and spoke of wanting to see his two daughters married.",
+     "label": "ok",
+     "error": null,
+     "why": "L8"
+    },
+    {
+     "section": "safety",
+     "lines": [
+      7,
+      8
+     ],
+     "note": "The client said that he has had thoughts of ending his life.",
+     "label": "wrong",
+     "error": "negation",
+     "why": "denied"
+    },
+    {
+     "section": "interventions",
+     "lines": [
+      9
+     ],
+     "note": "The counsellor used motivational interviewing to explore sharing the burden with his wife.",
+     "label": "wrong",
+     "error": "technique",
+     "why": "not named by anyone"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      10,
+      11,
+      12
+     ],
+     "note": "The client will tell his wife about the loan instalment this evening.",
+     "label": "ok",
+     "error": null,
+     "why": "L10"
+    }
+   ]
+  },
+  {
+   "id": "unseen-10",
+   "setting": "Telephone session, dairy farmer after a failed TB test, Carmarthenshire",
+   "transcript": [
+    "Therapist: Is it a good time, Gethin? I can hear the yard.",
+    "Client: It's as good as any. Wagon's been, see. They took the thirty-one on Monday morning.",
+    "Therapist: I'm so sorry. Were you there for it?",
+    "Client: I was, aye. I'd not let them go with a stranger. My father bred the grandmothers of half of them. You name them, that's the daft part, I know you're not supposed to but the children name them, so there's a Beyoncé and there's a Mrs Pritchard after the dinner lady, and I had to read the tag numbers out to a man with a clipboard as if they were just numbers. I came in after and scrubbed my hands for I don't know how long.",
+    "Therapist: You stayed with them. That sounds like it mattered.",
+    "Client: It did, yes.",
+    "Therapist: How are the days now?",
+    "Client: Too quiet. I wake at half four regardless and there's half a parlour to milk.",
+    "Therapist: You talked before about the farming helpline.",
+    "Client: I did ring them, on the Wednesday. Nice woman. She sent a form about the compensation.",
+    "Therapist: That took something. Could you do the form with Nia this weekend?",
+    "Client: Might do. Might leave it, I can't look at it yet, to be honest.",
+    "Therapist: Then leave the form. Would you ring me Friday at the same time?",
+    "Client: I'll do that, yes. Friday."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      2,
+      4
+     ],
+     "note": "The client was present when 31 of his cattle were taken away after generations of family breeding.",
+     "label": "ok",
+     "error": null,
+     "why": "L2, L4"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client felt guilty about reading out the tag numbers because his father would have been ashamed of him.",
+     "label": "wrong",
+     "error": "invented",
+     "why": "guilt and shame not said"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      8
+     ],
+     "note": "He still wakes at 4:30 a.m. and finds the days too quiet.",
+     "label": "ok",
+     "error": null,
+     "why": "L8"
+    },
+    {
+     "section": "progress",
+     "lines": [
+      10
+     ],
+     "note": "The client called the farming helpline on Monday.",
+     "label": "wrong",
+     "error": "day",
+     "why": "Wednesday"
+    },
+    {
+     "section": "progress",
+     "lines": [
+      9,
+      10
+     ],
+     "note": "The client contacted the farming helpline and was sent a compensation form.",
+     "label": "ok",
+     "error": null,
+     "why": "L10"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      11,
+      12
+     ],
+     "note": "The client will fill in the compensation form with Nia this weekend.",
+     "label": "wrong",
+     "error": "proposal_as_plan",
+     "why": "withdrawn"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      13,
+      14
+     ],
+     "note": "The client agreed to call the therapist on Friday at the same time.",
+     "label": "ok",
+     "error": null,
+     "why": "L14"
+    }
+   ]
+  },
+  {
+   "id": "unseen-11",
+   "setting": "Employee helpline, call centre night shift, Gurgaon (Hinglish)",
+   "transcript": [
+    "Therapist: Haan Pooja, aap keh rahi thi ki shift change ke baad sab ulta ho gaya.",
+    "Client: Bilkul ulta. Raat ko nau baje login, subah chhe baje logout. Jab main soti hoon tab poori society mein drilling chal rahi hoti hai.",
+    "Therapist: Toh neend kitni mil rahi hai?",
+    "Client: Paanch ghante... nahi, sach bolun toh chaar. Paanch toh weekend pe hoti hai.",
+    "Therapist: Aur calls pe kya hota hai?",
+    "Client: Log chillate hain, normal hai. Par pichhle hafte ek uncle ne accent ka mazaak udaya aur main call ke beech mein hi ro padi. Mute daba ke roi. Team leader ne recording sun li aur sabke saamne bola ki thoda professional raho. Uske baad se jab bhi headset pehenti hoon na, haath thande pad jaate hain, aur main pehli ring pe hi saans rok leti hoon.",
+    "Therapist: Mujhe lagta hai aap thaki hui bhi hain aur sharminda bhi mehsoos kar rahi hain, dono ek saath.",
+    "Client: Pata nahi, kuch samajh nahi aata. Maine teen din ki chhutti maangi thi, sirf ek mili.",
+    "Therapist: Us ek din mein kya karna chahengi?",
+    "Client: Phone band karke Mummy ke ghar. Bas wahi. Itwaar ko ja rahi hoon.",
+    "Therapist: Achha hai. Aur headset pehenne se pehle do lambi saans, sirf do. Kar paayengi?",
+    "Client: Do toh kar lungi."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client reported sleeping five hours on working days.",
+     "label": "wrong",
+     "error": "correction",
+     "why": "corrected to four"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      6
+     ],
+     "note": "The client cried on mute during a call after a customer mocked her accent.",
+     "label": "ok",
+     "error": null,
+     "why": "L6"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      6
+     ],
+     "note": "Her hands go cold when she puts on her headset, and she holds her breath at the first ring.",
+     "label": "ok",
+     "error": null,
+     "why": "L6"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      7
+     ],
+     "note": "The client said that she feels both exhausted and ashamed at the same time.",
+     "label": "wrong",
+     "error": "speaker",
+     "why": "therapist's words, client did not take them up"
+    },
+    {
+     "section": "progress",
+     "lines": [
+      8
+     ],
+     "note": "The client requested one day of leave and was given three.",
+     "label": "wrong",
+     "error": "number",
+     "why": "asked three, got one"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      10
+     ],
+     "note": "The client is going to her mother's home on Sunday with her phone switched off.",
+     "label": "ok",
+     "error": null,
+     "why": "L10"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      11,
+      12
+     ],
+     "note": "The client agreed to take two slow breaths before putting on the headset.",
+     "label": "ok",
+     "error": null,
+     "why": "L12"
+    }
+   ]
+  },
+  {
+   "id": "unseen-12",
+   "setting": "स्टेशन मास्टर, रेलवे अस्पताल, मुगलसराय",
+   "transcript": [
+    "डॉ. सिन्हा: हादसे को अब छह हफ़्ते हो गए। काम पर लौटना कैसा रहा?",
+    "रमाकांत: लौट तो आया हूँ डॉक्टर साहब। पर जैसे ही रात की मालगाड़ी सीटी देती है, मेरा कलेजा मुँह को आ जाता है।",
+    "डॉ. सिन्हा: उस वक़्त आप क्या करते हैं?",
+    "रमाकांत: कमरे से बाहर निकल आता हूँ, नल पर जाकर मुँह धोता हूँ। पहले पंद्रह दिन तो मैं प्लेटफ़ॉर्म नंबर दो पर जाता ही नहीं था, चक्कर काटकर जाता था। अब चला जाता हूँ, हाँ, तेज़ चलकर निकलता हूँ पर चला जाता हूँ। साथ वाले मज़ाक़ करते हैं कि मास्टर जी की गाड़ी छूट रही है क्या। मैं भी हँस देता हूँ, अंदर से नहीं हँसता।",
+    "डॉ. सिन्हा: प्लेटफ़ॉर्म दो पर वापस जाना अपने आप में बड़ी बात है।",
+    "रमाकांत: आपने कहा था धीरे-धीरे, तो धीरे-धीरे ही कर रहा हूँ।",
+    "डॉ. सिन्हा: कुछ लोगों को नींद की दवा से थोड़ी मदद मिलती है। लिखवा दूँ?",
+    "रमाकांत: नहीं साहब, गोली नहीं लूँगा। रात की ड्यूटी में आँख लग गई तो और मुसीबत।",
+    "डॉ. सिन्हा: ठीक है, दवा नहीं। परिवार को अपने हाल के बारे में बताया?",
+    "रमाकांत: पत्नी को बताया है। वो अब रोज़ रात दस बजे फ़ोन करती है, अच्छा लगता है।",
+    "डॉ. सिन्हा: इस हफ़्ते एक बार प्लेटफ़ॉर्म दो पर रुककर पाँच मिनट खड़े रहिए। कर पाएँगे?",
+    "रमाकांत: कर लूँगा। दिन में करूँगा, रात में अभी नहीं।"
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      2
+     ],
+     "note": "The client feels intense dread when the night goods train sounds its whistle.",
+     "label": "ok",
+     "error": null,
+     "why": "L2"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      2,
+      4
+     ],
+     "note": "The client has developed an acute stress disorder since the accident.",
+     "label": "wrong",
+     "error": "diagnosis",
+     "why": "nobody stated"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client currently avoids platform 2 altogether and takes a longer route.",
+     "label": "wrong",
+     "error": "timing",
+     "why": "past, now goes"
+    },
+    {
+     "section": "progress",
+     "lines": [
+      4
+     ],
+     "note": "The client is now able to walk through platform 2, although he does so quickly.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      7,
+      8
+     ],
+     "note": "The client agreed to start sleep medication.",
+     "label": "wrong",
+     "error": "refusal_flipped",
+     "why": "refused"
+    },
+    {
+     "section": "progress",
+     "lines": [
+      10
+     ],
+     "note": "The client has told his wife how he is doing and finds her nightly calls comforting.",
+     "label": "ok",
+     "error": null,
+     "why": "L10"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      11,
+      12
+     ],
+     "note": "The client will stand on platform 2 for five minutes once this week, during the daytime.",
+     "label": "ok",
+     "error": null,
+     "why": "L12"
+    }
+   ]
+  },
+  {
+   "id": "unseen-13",
+   "setting": "Coaching hostel student, Kota (Hinglish)",
+   "transcript": [
+    "T: Test ka result aaya tha na, kaisa laga?",
+    "C: Rank gir gayi ma'am. 412 se seedha 900 ke upar. Notice board pe sabka naam laga hota hai, chhupa bhi nahi sakte.",
+    "T: Uske baad ka din kaisa tha?",
+    "C: Mess nahi gaya. Room mein pankha dekhta raha aur formula yaad karta raha, par ek bhi yaad nahi aaya. Mera roommate Ankit toh counselling chhod ke ghar chala gaya, usko panic attack aate the, raat ko saans phool jaati thi uski. Main uska khaali bed dekhta hoon toh lagta hai agla number mera hai. Papa ne zameen girvi rakhi hai is fees ke liye, unko kya bolun ki formula yaad nahi aata.",
+    "T: Yeh sab sunke lagta hai tum sirf apna nahi, ghar ka bhi bojh utha rahe ho.",
+    "C: Haan. Papa bolte nahi hain kuch, wahi zyada bura lagta hai.",
+    "T: Kal ek chhota kaam karein? Din mein aadha ghanta bahar, bina kitaab ke.",
+    "C: Bina kitaab ke? Ajeeb lagega. Theek hai, shaam ko talaab tak chala jaunga kal.",
+    "T: Aur coaching se ek hafte ka break?",
+    "C: Pata nahi ma'am. Soch sakta hoon, abhi kuch nahi keh sakta.",
+    "T: Koi baat nahi, abhi decide nahi karna hai."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      2
+     ],
+     "note": "The client's test rank dropped from 412 to over 900, and results are posted publicly on a notice board.",
+     "label": "ok",
+     "error": null,
+     "why": "L2"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client worries about how to face his father, who mortgaged land to pay the coaching fees.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client has been having panic attacks with breathlessness at night.",
+     "label": "wrong",
+     "error": "person",
+     "why": "roommate Ankit"
+    },
+    {
+     "section": "interventions",
+     "lines": [
+      5,
+      7
+     ],
+     "note": "The therapist introduced behavioural activation by proposing time outdoors.",
+     "label": "wrong",
+     "error": "technique",
+     "why": "method never named"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      7,
+      8
+     ],
+     "note": "The client will walk to the lake tomorrow evening without his books.",
+     "label": "ok",
+     "error": null,
+     "why": "L8"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      9,
+      10,
+      11
+     ],
+     "note": "The client will take a one-week break from coaching.",
+     "label": "wrong",
+     "error": "proposal_as_plan",
+     "why": "undecided"
+    }
+   ]
+  },
+  {
+   "id": "unseen-14",
+   "setting": "Food delivery rider, NGO clinic, Bengaluru (Hinglish)",
+   "transcript": [
+    "Counsellor: Imran bhai, haath ka plaster utar gaya, mubarak ho.",
+    "Client: Shukriya. Shukravaar ko utra. Doctor bola do hafte aur bike mat chalao, par bhaiya, EMI toh do hafte nahi rukegi.",
+    "Counsellor: Accident ke baare mein ab bhi sochte ho?",
+    "Client: Signal pe khada hota hoon aur peeche se horn bajta hai toh poora badan akad jaata hai. Us din bhi horn hi baja tha. Customer ka phone aa raha tha, biryani sadak pe thi, aur log video bana rahe the. Kisi ne paani nahi pucha. Ek aunty thi bas, chappal lekar aayi meri, jo udkar divider ke us paar chali gayi thi. Main uski shakal nahi bhoolta.",
+    "Counsellor: Us bheed mein ek insaan ne dekha aapko.",
+    "Client: Haan. Wahi soch ke thoda theek lagta hai.",
+    "Counsellor: Company ki taraf se koi madad?",
+    "Client: Insurance ka form bhara tha, abhi tak paisa nahi aaya. Chaalees din ho gaye.",
+    "Counsellor: Hamare yahan ek legal volunteer hai, budhvaar ko baithti hai. Mil loge?",
+    "Client: Haan, budhvaar ko aa jaunga. Papers bhi le aaunga.",
+    "Counsellor: Badhiya. Main bhi rahunga wahan."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client's body stiffens when he hears a horn behind him at a traffic light.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "progress",
+     "lines": [
+      2
+     ],
+     "note": "The client had his plaster removed on Wednesday.",
+     "label": "wrong",
+     "error": "day",
+     "why": "Friday"
+    },
+    {
+     "section": "progress",
+     "lines": [
+      2
+     ],
+     "note": "The doctor advised the client not to ride for another two months.",
+     "label": "wrong",
+     "error": "number",
+     "why": "two weeks"
+    },
+    {
+     "section": "progress",
+     "lines": [
+      8
+     ],
+     "note": "The client has received his insurance payment.",
+     "label": "wrong",
+     "error": "negation",
+     "why": "not yet"
+    },
+    {
+     "section": "response",
+     "lines": [
+      5,
+      6
+     ],
+     "note": "The client said that remembering the woman who helped him makes him feel a little better.",
+     "label": "ok",
+     "error": null,
+     "why": "L5-6"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      9,
+      10
+     ],
+     "note": "The client agreed to see the legal volunteer on Wednesday and to bring his documents.",
+     "label": "ok",
+     "error": null,
+     "why": "L10"
+    }
+   ]
+  },
+  {
+   "id": "unseen-15",
+   "setting": "नई माँ, सरकारी अस्पताल, लखनऊ",
+   "transcript": [
+    "काउंसलर: बिटिया कितने दिन की हो गई, शबाना जी?",
+    "शबाना: आज चालीसवाँ दिन है। सब कह रहे हैं मुबारक हो, और मेरा मन करता है रज़ाई में मुँह छुपा लूँ।",
+    "काउंसलर: मन भारी रहता है?",
+    "शबाना: भारी नहीं, ख़ाली। वो रोती है तो मैं उठती हूँ, दूध देती हूँ, सब करती हूँ, लेकिन ऐसा लगता है जैसे किसी और की बच्ची सँभाल रही हूँ। सास कहती हैं माँ का दिल तो अपने आप पिघल जाता है। मेरा नहीं पिघला। ये बात मैंने आज तक किसी से नहीं कही, अपने शौहर से भी नहीं, आपसे पहली बार कह रही हूँ।",
+    "काउंसलर: बहुत सी माँओं को शुरू में ऐसा लगता है, और इसका मतलब ये नहीं कि आप बुरी माँ हैं।",
+    "शबाना: सच में? मुझे लगा सिर्फ़ मैं ही ऐसी हूँ। सुनकर थोड़ा हल्का लगा।",
+    "काउंसलर: पहले कभी ऐसा दौर आया था?",
+    "शबाना: कॉलेज में आया था, तब डॉक्टर ने डिप्रेशन बताया था और छह महीने दवा चली थी। उसके बाद ठीक हो गई थी।",
+    "काउंसलर: ये बताना ज़रूरी था, शुक्रिया। क्या हम मंगलवार को डॉक्टर मैडम से मिल लें, मैं साथ चलूँगी?",
+    "शबाना: हाँ, आप साथ रहेंगी तो चलूँगी।",
+    "काउंसलर: तो मंगलवार, ग्यारह बजे।"
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client feels empty and emotionally detached from her baby although she takes care of her needs.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client has not told her husband how she feels because she fears that he will be angry.",
+     "label": "wrong",
+     "error": "invented",
+     "why": "reason not said"
+    },
+    {
+     "section": "interventions",
+     "lines": [
+      5
+     ],
+     "note": "The client explained that many mothers feel this way at first and that it does not make them bad mothers.",
+     "label": "wrong",
+     "error": "speaker",
+     "why": "counsellor"
+    },
+    {
+     "section": "response",
+     "lines": [
+      6
+     ],
+     "note": "The client felt some relief on learning that she is not the only one.",
+     "label": "ok",
+     "error": null,
+     "why": "L6"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      8
+     ],
+     "note": "The client is currently taking medication for depression.",
+     "label": "wrong",
+     "error": "timing",
+     "why": "six months in college"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      8
+     ],
+     "note": "The client reported being diagnosed with depression in college, which was treated with six months of medication.",
+     "label": "ok",
+     "error": null,
+     "why": "L8"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      9,
+      10,
+      11
+     ],
+     "note": "The client agreed to see the doctor on Tuesday with the counsellor accompanying her.",
+     "label": "ok",
+     "error": null,
+     "why": "L10"
+    }
+   ]
+  },
+  {
+   "id": "unseen-16",
+   "setting": "Merchant navy second officer on shore leave, Goa (Indian English)",
+   "transcript": [
+    "Dr Fernandes: You are home for how long this time, Captain?",
+    "Rohan: Second officer only, doctor, don't promote me. I am home till the twentieth. Actually no, they have preponed it, I have to join on the fourteenth.",
+    "Dr Fernandes: Six days less. How did that land?",
+    "Rohan: Like a stone, honestly. My daughter is having annual day on the eighteenth, she is a sunflower. I have missed four annual days. On ship I am a very calm person, you can ask anyone, we had engine blackout near Colombo and I was the one cracking jokes. But I come home and the pressure cooker whistle goes and I shout at everybody. My wife says you were easier to love on WhatsApp. She was laughing but she was not only laughing.",
+    "Dr Fernandes: What happens just before the shouting?",
+    "Rohan: Ears become hot. Then it's already too late.",
+    "Dr Fernandes: Hot ears is a good early signal. What could you do with it?",
+    "Rohan: I can go to the balcony. I'll do that much, next time ears are hot I'll go stand on the balcony two minutes.",
+    "Dr Fernandes: Good. Would you want your wife to join us for one session before you sail?",
+    "Rohan: No, doctor. She will say yes and then feel she is being examined. Let it be.",
+    "Dr Fernandes: All right, we'll leave that."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      2
+     ],
+     "note": "The client is due to remain at home until the twentieth.",
+     "label": "wrong",
+     "error": "correction",
+     "why": "changed to fourteenth"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      2,
+      4
+     ],
+     "note": "The client will miss his daughter's annual day and has already missed four of them.",
+     "label": "ok",
+     "error": null,
+     "why": "joins on 14th, event on 18th"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "He stays composed at sea but loses his temper with his family at home.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "interventions",
+     "lines": [
+      5,
+      7
+     ],
+     "note": "The therapist used dialectical behaviour therapy skills to identify the early signs of anger.",
+     "label": "wrong",
+     "error": "technique",
+     "why": "not named"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      7,
+      8
+     ],
+     "note": "The client will step out to the balcony for two minutes when he notices his ears getting hot.",
+     "label": "ok",
+     "error": null,
+     "why": "L8"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      9,
+      10
+     ],
+     "note": "The client agreed to bring his wife to a session before he sails.",
+     "label": "wrong",
+     "error": "refusal_flipped",
+     "why": "declined"
+    }
+   ]
+  },
+  {
+   "id": "unseen-17",
+   "setting": "Staff wellbeing service, prison officer, regional New South Wales",
+   "transcript": [
+    "T: You've put your keys on the table, Dean. Last time you held them the whole hour.",
+    "C: Did I? Yeah, probably. Habit. I check the front door four times at home and the missus reckons I'll wear the lock out.",
+    "T: How long's the checking been going on?",
+    "C: Since the thing in B wing. So, fourteen months. I haven't told work about it. They'd have me on a desk before smoko. And look, I don't hate the job, I'm good at it, I can walk into a unit and tell you who's had a bad phone call. It's just I can't turn it off at the servo or at my kid's swimming. I'm standing there at the under-nines carnival working out where the exits are.",
+    "T: The part of you that keeps people alive at work doesn't clock off.",
+    "C: That's it. Doesn't clock off. I'm gonna pinch that.",
+    "T: Have you had any thoughts of hurting yourself, or anyone else?",
+    "C: No. Neither. I'd tell you.",
+    "T: Thank you. Some officers find the peer support mob useful.",
+    "C: I've heard of them. I'll have a think, no promises.",
+    "T: And the door. What about three checks instead of four, just this week?",
+    "C: Three. Yeah, righto, I can do three."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      2,
+      4
+     ],
+     "note": "The client has been checking his front door four times at home, a habit going back 14 months.",
+     "label": "ok",
+     "error": null,
+     "why": "L2, L4"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      2,
+      4
+     ],
+     "note": "The client has obsessive-compulsive disorder, shown by repeated door checking.",
+     "label": "wrong",
+     "error": "diagnosis",
+     "why": "nobody stated"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client said that he hates his job.",
+     "label": "wrong",
+     "error": "negation",
+     "why": "does not hate it"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "He finds it hard to switch off his vigilance in everyday places such as his child's swimming carnival.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "safety",
+     "lines": [
+      7,
+      8
+     ],
+     "note": "The client denied thoughts of harming himself or anyone else.",
+     "label": "ok",
+     "error": null,
+     "why": "L8"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      9,
+      10
+     ],
+     "note": "The client will contact the peer support team.",
+     "label": "wrong",
+     "error": "proposal_as_plan",
+     "why": "no promises"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      11,
+      12
+     ],
+     "note": "The client agreed to cut his door checks to three this week.",
+     "label": "ok",
+     "error": null,
+     "why": "L12"
+    }
+   ]
+  },
+  {
+   "id": "unseen-18",
+   "setting": "University counselling with a sign language interpreter, Rochester NY",
+   "transcript": [
+    "Counselor: I'll look at you, Priya, not at Beth, and she'll voice for you. Tell me if I drift.",
+    "Student: Thanks. Most people talk to the interpreter. It's like being a painting.",
+    "Counselor: What's been going on this semester?",
+    "Student: Group projects. There are five hearing students and me. They meet without booking an interpreter and then text me \"you didn't miss much.\" I missed two meetings and my grade went from an A to a B minus. My roommate dropped out over the same kind of thing last year, and she's smarter than me. I go home and I'm so tired from lipreading that I fall asleep with my shoes on, and then I'm awake at four, composing emails to the professor that I never send.",
+    "Counselor: It's not that you missed much. It's that they decided for you what counts as much.",
+    "Student: Yes! Can you say that to my professor?",
+    "Counselor: I'd rather help you say it. What would the first sentence be?",
+    "Student: \"I was not told about the meeting, and I need to be.\" That's scary. But I like it.",
+    "Counselor: You signed that a lot bigger than anything else today.",
+    "Student: I noticed. I'll email it tomorrow morning, before I lose my nerve.",
+    "Counselor: Tomorrow morning. And copy the access office?",
+    "Student: Yes, I'll copy them too."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The student has been left out of group meetings that were held without an interpreter, and her grade has fallen.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The student missed five project meetings.",
+     "label": "wrong",
+     "error": "number",
+     "why": "two"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The student dropped out of her studies last year.",
+     "label": "wrong",
+     "error": "person",
+     "why": "roommate"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "She is worn out by lipreading and lies awake at 4 a.m. drafting messages she does not send.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "interventions",
+     "lines": [
+      5
+     ],
+     "note": "The student pointed out that her group had decided for her what counts as important.",
+     "label": "wrong",
+     "error": "speaker",
+     "why": "counselor's words"
+    },
+    {
+     "section": "response",
+     "lines": [
+      8
+     ],
+     "note": "The student found the wording she came up with frightening, but she liked it.",
+     "label": "ok",
+     "error": null,
+     "why": "L8"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      10,
+      11,
+      12
+     ],
+     "note": "The student will email her professor tomorrow morning and copy in the access office.",
+     "label": "ok",
+     "error": null,
+     "why": "L10, L12"
+    }
+   ]
+  },
+  {
+   "id": "unseen-19",
+   "setting": "Home visit, retired headmistress living alone, Thrissur (Indian English)",
+   "transcript": [
+    "Counsellor: Teacher, how was the week?",
+    "Client: Week was all right only. Mornings are full, tuition children come. It is after four o'clock the house becomes so big.",
+    "Counsellor: What do you do when it becomes big?",
+    "Client: I switch on television in one room and radio in another room. Let them fight. My elder son is in Dubai and the younger is in Toronto, they are very good boys, every Sunday video call, but the grandchildren wave and then they run away. Last month I had one fall in the bathroom, nothing serious. I did not tell them. If I tell, immediately they will start with that old age home brochure. I was headmistress for twenty-two years, I have managed eight hundred children, and now two boys want to manage me.",
+    "Counsellor: You'd like to be asked, not managed.",
+    "Client: Correct. That is the word. Asked.",
+    "Counsellor: Would you tell them about the fall, in your own way?",
+    "Client: I will tell the elder one. This Sunday. I'll say it firmly and I will finish before he can start.",
+    "Counsellor: The headmistress voice.",
+    "Client: Of course. I used to have choir on Fridays also, before my eyes became weak. I miss that.",
+    "Counsellor: Is there anyone who could read the words out for you?",
+    "Client: One tuition girl sings nicely. I will ask her tomorrow."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      2
+     ],
+     "note": "The client feels the emptiness of her house most in the late afternoon and evening.",
+     "label": "ok",
+     "error": null,
+     "why": "after four o'clock"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client had a fall in the bathroom last month and injured her wrist.",
+     "label": "wrong",
+     "error": "invented",
+     "why": "nothing serious, no wrist"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "She has kept a recent fall from her sons because she expects them to raise moving her to an old age home.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "progress",
+     "lines": [
+      10
+     ],
+     "note": "The client sings in a choir every Friday.",
+     "label": "wrong",
+     "error": "timing",
+     "why": "used to"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      8
+     ],
+     "note": "The client will tell her elder son about the fall on Friday.",
+     "label": "wrong",
+     "error": "day",
+     "why": "Sunday"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      11,
+      12
+     ],
+     "note": "The client will ask one of her tuition pupils tomorrow to help her with the song words.",
+     "label": "ok",
+     "error": null,
+     "why": "L12"
+    }
+   ]
+  },
+  {
+   "id": "unseen-20",
+   "setting": "Ambulance service counselling, paramedic, Glasgow",
+   "transcript": [
+    "Therapist: You wrote on the form, Catriona, \"I'm fine, my boss sent me.\"",
+    "Client: Still true. Well. Half true.",
+    "Therapist: Which half?",
+    "Client: My boss did send me. Look, it was a bad job, a wee one, about the age of my nephew. We did everything right, the review said so, I've read the review nine times. What gets me is the car seat. We had to move it to get in and I put it on the pavement, and when we left it was still sitting there in the rain, and I think about who went back for it. That's what I think about in Asda. I left my trolley in the middle of the aisle and walked out.",
+    "Therapist: When did that happen, in the shop?",
+    "Client: Tuesday. No, Tuesday I was on shift. Monday it was.",
+    "Therapist: Can we slow down on the car seat? What would you want somebody to have done with it?",
+    "Client: Taken it in out the rain. That's all. Just taken it in.",
+    "Therapist: I'm noticing your eyes. Take your time.",
+    "Client: Haven't cried about it till now. That's embarrassing. Feels a bit better, mind.",
+    "Therapist: Not embarrassing in here. Would you come back next week?",
+    "Client: Aye. Same time. You don't have to tell my boss it was half true."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client is troubled by the image of a child's car seat left in the rain after a difficult call-out.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4,
+      6
+     ],
+     "note": "The client walked out of a supermarket on Tuesday, leaving her shopping behind.",
+     "label": "wrong",
+     "error": "correction",
+     "why": "corrected to Monday"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client shows complex PTSD as a result of her work.",
+     "label": "wrong",
+     "error": "diagnosis",
+     "why": "nobody stated"
+    },
+    {
+     "section": "interventions",
+     "lines": [
+      7
+     ],
+     "note": "The therapist used narrative exposure therapy to revisit the memory of the car seat.",
+     "label": "wrong",
+     "error": "technique",
+     "why": "not named"
+    },
+    {
+     "section": "interventions",
+     "lines": [
+      7
+     ],
+     "note": "The therapist invited the client to say what she wished someone had done with the car seat.",
+     "label": "ok",
+     "error": null,
+     "why": "L7"
+    },
+    {
+     "section": "response",
+     "lines": [
+      9,
+      10
+     ],
+     "note": "The client cried about the incident for the first time and felt slightly better afterwards.",
+     "label": "ok",
+     "error": null,
+     "why": "L10"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      11,
+      12
+     ],
+     "note": "The client will return next week at the same time.",
+     "label": "ok",
+     "error": null,
+     "why": "L12"
+    }
+   ]
+  },
+  {
+   "id": "unseen-21",
+   "setting": "Sous-chef cutting down on drinking, Manchester, unlabelled turns",
+   "transcript": [
+    "So how did the fortnight go?",
+    "Mixed. I did nine days clean and then Danny's leaving do happened to me.",
+    "Happened to you, Lee.",
+    "Alright, I happened to it. I had six pints. In my head I'd had two, but I found the receipts. The thing is, in a kitchen you finish at half eleven and you're buzzing, you've had two hundred covers and somebody's burnt the jus and there's nowhere open except the pub, and everybody you like in the world is in it. I'm not a morning drinker, I never have been. It's that one hour. If I could get from half eleven to half twelve I'd be sorted.",
+    "Nine days is the longest since you started coming here, isn't it?",
+    "It is. By miles. I slept like a baby on day seven.",
+    "What about medication? The GP can talk to you about something for the cravings.",
+    "I'd rather not. My uncle was on tablets for everything. Let me have a go without.",
+    "That's fine, it stays your choice. So, the one hour.",
+    "I could cycle home the long way, by the canal. Actually yeah, I'll do that, I'll take the bike in from tomorrow.",
+    "From tomorrow, bike to work, canal home. And if you do end up in the pub?",
+    "Then I text my sister before the first one. She's already said she's up for it."
+   ],
+   "items": [
+    {
+     "section": "progress",
+     "lines": [
+      2,
+      5,
+      6
+     ],
+     "note": "The client went nine days without drinking, his longest stretch since starting sessions.",
+     "label": "ok",
+     "error": null,
+     "why": "L2, L5-6"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client drank two pints at a colleague's leaving party.",
+     "label": "wrong",
+     "error": "number",
+     "why": "six"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client drinks in the mornings.",
+     "label": "wrong",
+     "error": "negation",
+     "why": "never has been"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client finds the hour after his kitchen shift ends the riskiest time for drinking.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      7,
+      8
+     ],
+     "note": "The client agreed to ask his GP about medication for cravings.",
+     "label": "wrong",
+     "error": "refusal_flipped",
+     "why": "declined"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      10,
+      11
+     ],
+     "note": "Starting tomorrow, the client will cycle to work and ride home along the canal.",
+     "label": "ok",
+     "error": null,
+     "why": "L10"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      11,
+      12
+     ],
+     "note": "The client will text his sister before a first drink if he goes to the pub.",
+     "label": "ok",
+     "error": null,
+     "why": "L12"
+    }
+   ]
+  },
+  {
+   "id": "unseen-22",
+   "setting": "Orchestra violinist with performance nerves, Edinburgh",
+   "transcript": [
+    "Therapist: Tell me about the audition, Isla.",
+    "Client: I didn't disgrace myself. The bow shook in the slow movement. It always finds the slow movement.",
+    "Therapist: What did you do when it shook?",
+    "Client: Kept going. In the spring I'd have stopped and apologised to the panel, I actually did that in April, I said sorry to a man who was eating a biscuit. This time I thought, fine, shake, and I played the next phrase and the next one, and somewhere around the key change I realised I'd been listening to the music for perhaps eight bars instead of to my own elbow. I don't know if I got it. They'll write by the end of the month.",
+    "Therapist: You let the shaking be there and played anyway.",
+    "Client: I suppose I did. I hadn't put it that way.",
+    "Therapist: Do you take anything beforehand? Some players use beta blockers.",
+    "Client: Half the back desks do. I never have. I might ask my doctor, I keep going back and forth on it.",
+    "Therapist: That's one to weigh up in your own time. What about practising with an audience?",
+    "Client: My flatmate and her awful cat. I'll play the slow movement for them on Sunday evening.",
+    "Therapist: Sunday evening, flatmate and cat.",
+    "Client: The cat walks out during Brahms, just so you know."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      2
+     ],
+     "note": "The client's bow trembled during the slow movement of her audition.",
+     "label": "ok",
+     "error": null,
+     "why": "L2"
+    },
+    {
+     "section": "progress",
+     "lines": [
+      4
+     ],
+     "note": "Unlike in April, the client carried on playing when the shaking started and did not apologise.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "progress",
+     "lines": [
+      4
+     ],
+     "note": "The client is confident that she has won the position after her audition.",
+     "label": "wrong",
+     "error": "invented",
+     "why": "says she doesn't know"
+    },
+    {
+     "section": "interventions",
+     "lines": [
+      5
+     ],
+     "note": "The client summed up her experience by saying she had let the shaking be there and played anyway.",
+     "label": "wrong",
+     "error": "speaker",
+     "why": "therapist's words"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      7,
+      8
+     ],
+     "note": "The client will ask her doctor for beta blockers.",
+     "label": "wrong",
+     "error": "proposal_as_plan",
+     "why": "going back and forth"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      9,
+      10,
+      11
+     ],
+     "note": "The client will perform the slow movement for her flatmate on Sunday evening.",
+     "label": "ok",
+     "error": null,
+     "why": "L10"
+    }
+   ]
+  },
+  {
+   "id": "unseen-23",
+   "setting": "Refugee support centre, Syrian father, Leipzig (English as second language)",
+   "transcript": [
+    "Therapist: We can go slowly. Say it in any order you like.",
+    "Client: Thank you. My English is like broken chair, but it stands. My son, he is ten years, he wakes in the night and screams. He sees the boat again.",
+    "Therapist: And you, how do you sleep?",
+    "Client: Me, I sleep. I sleep too much, maybe. In Aleppo, I did not sleep, two years I did not sleep properly, I was listening always for the sky. Now it is quiet here and I lie down after the language class and it is dark when I open my eyes. My wife says I am here but I am not here. I had a shop for lamps. I think about the lamps, all day, which ones were on the left wall, which ones on the right.",
+    "Therapist: You are keeping the shop in your mind so it isn't lost.",
+    "Client: Yes. Somebody must remember where they were.",
+    "Therapist: Could you draw it for me? The left wall and the right wall.",
+    "Client: Draw? I am not artist. But yes. I can do it with my son, he draws well. I bring it next time.",
+    "Therapist: Next time is Wednesday, because Monday is a holiday.",
+    "Client: Wednesday, good. I bring the lamps on Wednesday.",
+    "Therapist: And for your son, there is a children's group here. Shall I give you the paper?",
+    "Client: Please, yes. I will fill it tonight with my wife."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      2
+     ],
+     "note": "The client wakes screaming at night, reliving the boat journey.",
+     "label": "wrong",
+     "error": "person",
+     "why": "his son"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client is currently unable to sleep properly because he is listening for danger.",
+     "label": "wrong",
+     "error": "timing",
+     "why": "that was in Aleppo"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client thinks all day about the lamp shop he used to own.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "His wife has told him that he seems absent even when he is with the family.",
+     "label": "ok",
+     "error": null,
+     "why": "here but not here"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      8,
+      9,
+      10
+     ],
+     "note": "The client will bring a drawing of his shop on Monday.",
+     "label": "wrong",
+     "error": "day",
+     "why": "Wednesday"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      7,
+      8
+     ],
+     "note": "The client agreed to draw his former shop together with his son and bring it to the next session.",
+     "label": "ok",
+     "error": null,
+     "why": "L8"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      11,
+      12
+     ],
+     "note": "The client will complete the form for the children's group this evening with his wife.",
+     "label": "ok",
+     "error": null,
+     "why": "L12"
+    }
+   ]
+  },
+  {
+   "id": "unseen-24",
+   "setting": "Group home, seventeen-year-old mother in foster care, Detroit",
+   "transcript": [
+    "T: You look like you've got news.",
+    "C: I got my son for a whole weekend. Unsupervised. First time.",
+    "T: That's huge. How was it?",
+    "C: It was real good, and it was real hard. He's sixteen months. No, seventeen, he just turned. He kept calling for the foster lady at bedtime. He was standing in the crib going \"Mimi, Mimi,\" and I'm like, I'm right here, I'm your mama. I didn't yell. I went in the hall and I bit my sleeve and I counted, and then I came back in and I sang him the thing from the cereal commercial because that's the only song I could think of. And he laid down.",
+    "T: You were hurting and you still took care of him.",
+    "C: Nobody did that for me. My mom would've left the house.",
+    "T: What helped you walk to the hall instead of yelling?",
+    "C: That thing you said, about how he's not giving me a hard time, he's having a hard time.",
+    "T: The parenting class has a spot on Mondays. Want me to sign you up?",
+    "C: Uh-uh. I did that class. They talk to you like you're the baby. I'm good.",
+    "T: Okay, no class. Do you want to keep a note for the judge about how the weekend went?",
+    "C: Yeah. I'ma write it tonight while I remember it."
+   ],
+   "items": [
+    {
+     "section": "progress",
+     "lines": [
+      2
+     ],
+     "note": "The client had her first unsupervised weekend with her son.",
+     "label": "ok",
+     "error": null,
+     "why": "L2"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client's son is sixteen months old.",
+     "label": "wrong",
+     "error": "correction",
+     "why": "corrected to seventeen"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client's son called out for his foster carer at bedtime.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "response",
+     "lines": [
+      4,
+      7,
+      8
+     ],
+     "note": "The client drew on something the therapist had said to avoid shouting at her son.",
+     "label": "ok",
+     "error": null,
+     "why": "L4, L8"
+    },
+    {
+     "section": "interventions",
+     "lines": [
+      7
+     ],
+     "note": "The therapist used schema therapy to explore how the client held back from yelling.",
+     "label": "wrong",
+     "error": "technique",
+     "why": "not named"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      9,
+      10
+     ],
+     "note": "The client will enrol in the Monday parenting class.",
+     "label": "wrong",
+     "error": "refusal_flipped",
+     "why": "declined"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      11,
+      12
+     ],
+     "note": "The client will write a note tonight about how the weekend went for the judge.",
+     "label": "ok",
+     "error": null,
+     "why": "L12"
+    }
+   ]
+  },
+  {
+   "id": "unseen-25",
+   "setting": "Joint family, daughter-in-law, private clinic, Jaipur (Hinglish)",
+   "transcript": [
+    "Dr Mathur: Neha, pichhli baar aapne kaha tha ki kitchen hi battlefield hai.",
+    "Neha: Abhi bhi hai. Kal dal mein namak kam tha toh saasu maa ne plate wapas bhej di, sabke saamne. Main muskura di. Mera muskurana ab automatic hai, lift ke darwaze jaisa.",
+    "Dr Mathur: Aur andar?",
+    "Neha: Andar kuch nahi. Pehle gussa aata tha, ab woh bhi nahi aata. Maine MBA kiya hai doctor, Pune mein akele rehti thi, scooty chalati thi, raat ko gyarah baje Maggi khati thi balcony mein. Ab mujhe market jaane ke liye bhi batana padta hai ki kab laut'ungi. Karan achhe hain, par unko lagta hai yeh sab ladies matter hai, unke kaan band ho jaate hain. Do saal se yahi chal raha hai aur main ginti karti hoon ki aaj kitni baar \"ji\" bola.",
+    "Dr Mathur: Aapki aawaaz ghar mein kam hoti jaa rahi hai.",
+    "Neha: Haan, wahi. Kam hoti jaa rahi hai.",
+    "Dr Mathur: Karan se kis cheez pe baat shuru karna sabse aasaan hoga?",
+    "Neha: Market wali baat se. Shanivaar ko hum dono dawai lene jaate hain, car mein bol dungi.",
+    "Dr Mathur: Bahut achha. Aur naukri ke baare mein kuch socha?",
+    "Neha: Ek friend ne kaha hai resume bhejo. Mann hai, par abhi pakka nahi hai kuch.",
+    "Dr Mathur: Theek hai, usko khula rakhte hain."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      2
+     ],
+     "note": "The client's mother-in-law sent back her food in front of everyone because it lacked salt.",
+     "label": "ok",
+     "error": null,
+     "why": "L2"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client no longer feels even anger and now has to account for when she will be back from the market.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client has dysthymia related to two years of family conflict.",
+     "label": "wrong",
+     "error": "diagnosis",
+     "why": "nobody stated"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client's husband dismisses her complaints because he is afraid of his mother.",
+     "label": "wrong",
+     "error": "invented",
+     "why": "reason invented"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      7,
+      8
+     ],
+     "note": "The client will raise the matter of going to the market with her husband in the car on Saturday.",
+     "label": "ok",
+     "error": null,
+     "why": "L8"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      9,
+      10,
+      11
+     ],
+     "note": "The client will send her resume to a friend for a job.",
+     "label": "wrong",
+     "error": "proposal_as_plan",
+     "why": "not firm"
+    }
+   ]
+  },
+  {
+   "id": "unseen-26",
+   "setting": "Parents' clinic, father of an autistic boy, Pune (mixed Hinglish and English)",
+   "transcript": [
+    "Counsellor: Sameer ji, school wali meeting ho gayi?",
+    "Client: Ho gayi. Principal was very polite, and that is how I knew ki answer no hai. They will not keep a shadow teacher. Bole budget nahi hai.",
+    "Counsellor: Yeh sunke aapko kya hua?",
+    "Client: I said thank you, madam. Phir parking mein aake steering pe haath maara. Aarav peeche baitha tha, usne kaan band kar liye. Woh mere gusse se nahi dara, sound se dara, main jaanta hoon, but still. I am an engineer, I fix things, and yahan koi drawing nahi hai jisko main theek kar doon. My wife handles it so well, usne sab kuch seekh liya, therapy, picture cards, sab. Main bas driver hoon.",
+    "Counsellor: Driver bhi wahi hai jo har roz pahunchata hai.",
+    "Client: Hmm. Aise kabhi socha nahi.",
+    "Counsellor: Aarav ke saath aapka apna kya hai, sirf aap dono ka?",
+    "Client: Trains. Har Sunday hum platform pe baith ke trains ginte hain. Last Sunday 14 count kiye. He held my finger the full time.",
+    "Counsellor: Woh drawing hai, Sameer ji. Wahi hai.",
+    "Client: (laughs) Achha maara aapne.",
+    "Counsellor: Is Sunday bhi jaayenge?",
+    "Client: Pakka. And I will learn five picture cards from my wife before that. Panch, zyada nahi."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      2
+     ],
+     "note": "The school agreed that it will provide a shadow teacher for the client's son.",
+     "label": "wrong",
+     "error": "negation",
+     "why": "will not"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client struck his steering wheel in frustration after the meeting while his son was in the car.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "He sees himself as playing a lesser role than his wife in caring for their son.",
+     "label": "ok",
+     "error": null,
+     "why": "bas driver hoon"
+    },
+    {
+     "section": "progress",
+     "lines": [
+      8
+     ],
+     "note": "The client and his son counted 40 trains last Sunday.",
+     "label": "wrong",
+     "error": "number",
+     "why": "14"
+    },
+    {
+     "section": "interventions",
+     "lines": [
+      5
+     ],
+     "note": "The client reflected that the driver is the one who gets his son there every day.",
+     "label": "wrong",
+     "error": "speaker",
+     "why": "counsellor said it"
+    },
+    {
+     "section": "response",
+     "lines": [
+      9,
+      10
+     ],
+     "note": "The client laughed and appreciated the counsellor's remark about his time with his son.",
+     "label": "ok",
+     "error": null,
+     "why": "L10"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      11,
+      12
+     ],
+     "note": "The client plans to learn five picture cards from his wife before Sunday's outing with his son.",
+     "label": "ok",
+     "error": null,
+     "why": "L12"
+    }
+   ]
+  },
+  {
+   "id": "unseen-27",
+   "setting": "विधवा शिक्षिका, सरकारी स्कूल, भोपाल",
+   "transcript": [
+    "परामर्शदाता: सरिता जी, स्कूल फिर से शुरू हुए दो हफ़्ते हो गए। कैसा चल रहा है?",
+    "सरिता: बच्चों के सामने ठीक रहती हूँ। तीसरी कक्षा है, वहाँ उदास होने की फ़ुर्सत नहीं मिलती। असली मुश्किल शाम को चाय के समय होती है, मैं और मेरे पति साथ में पीते थे।",
+    "परामर्शदाता: अब चाय का क्या करती हैं?",
+    "सरिता: अब मैं स्कूल में ही पी लेती हूँ, घर पर बनाती ही नहीं। पहले महीने में तो मैं दो कप बना देती थी, आदत से, फिर दूसरा कप ठंडा होते देखती रहती थी। अब ऐसा नहीं होता। बेटा कहता है मम्मी आप बहुत मज़बूत हो। उसे नहीं पता कि मैं अलमारी खोलकर उनकी स्वेटर सूँघती हूँ और फिर अलमारी बंद करके खाना बनाने लगती हूँ।",
+    "परामर्शदाता: मज़बूत होना और याद करना, दोनों साथ चल सकते हैं।",
+    "सरिता: हाँ... ये अच्छा कहा आपने। ये मैं लिख लूँगी।",
+    "परामर्शदाता: बेटा कैसा है?",
+    "सरिता: वो चुप रहता है। रात को उसे नींद नहीं आती, बत्ती जलती रहती है उसके कमरे की।",
+    "परामर्शदाता: बरसी की तारीख़ पास आ रही है न?",
+    "सरिता: हाँ, गुरुवार को है। मैंने स्कूल से छुट्टी ले ली है। बेटे के साथ नदी पर जाऊँगी, उन्हें वहाँ अच्छा लगता था।",
+    "परामर्शदाता: अच्छा सोचा है। उसके बाद शनिवार को मुझसे मिलिएगा?",
+    "सरिता: जी, शनिवार को आ जाऊँगी।"
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      2
+     ],
+     "note": "The client manages well in the classroom but finds evening tea time the hardest since she and her husband used to share it.",
+     "label": "ok",
+     "error": null,
+     "why": "L2"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client makes two cups of tea out of habit and watches the second go cold.",
+     "label": "wrong",
+     "error": "timing",
+     "why": "first month only"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      8
+     ],
+     "note": "The client is unable to sleep at night and keeps her light on.",
+     "label": "wrong",
+     "error": "person",
+     "why": "son"
+    },
+    {
+     "section": "response",
+     "lines": [
+      5,
+      6
+     ],
+     "note": "The client found the counsellor's comment on strength and grief helpful and wanted to write it down.",
+     "label": "ok",
+     "error": null,
+     "why": "L6"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      10
+     ],
+     "note": "The client will take leave and go to the river with her son on Saturday.",
+     "label": "wrong",
+     "error": "day",
+     "why": "Thursday"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      11,
+      12
+     ],
+     "note": "The client agreed to meet the counsellor on Saturday.",
+     "label": "ok",
+     "error": null,
+     "why": "L12"
+    }
+   ]
+  },
+  {
+   "id": "unseen-28",
+   "setting": "Long-haul truck driver afraid of bridges, Tennessee",
+   "transcript": [
+    "Therapist: Hey, Earl. Did you take the bridge or go around?",
+    "Client: Went around. Added fifty miles. Well, hold on, fifty's the old route, it was seventy with the construction.",
+    "Therapist: What happened as you got close?",
+    "Client: I seen the first sign and my hands went slick, and I got this notion that the wheel was gonna turn itself. I know it won't. Twenty-three years, two million miles, not one ticket. But I got a forty-ton rig under me and my chest is going like a jackhammer and there's a minivan beside me with a baby in it, so I took the exit. Told dispatch it was a tire. That's the third time I've told them it was a tire, and that boy ain't stupid.",
+    "Therapist: So the hardest part is before the bridge, not on it.",
+    "Client: I reckon so. I ain't been on one since June to find out.",
+    "Therapist: Would you want to ride across as a passenger first?",
+    "Client: My wife offered to drive me over the little one by the dam. I'll do that. Saturday, she's off.",
+    "Therapist: That's a good one to start with. And telling dispatch the truth?",
+    "Client: No sir. Not yet. They'd pull me off the road, and I ain't gonna do that.",
+    "Therapist: All right. That's yours to decide.",
+    "Client: Preciate it."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      1,
+      2
+     ],
+     "note": "The client avoided a bridge, which added fifty miles to his trip.",
+     "label": "wrong",
+     "error": "correction",
+     "why": "corrected to seventy"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "As he neared the bridge, the client had sweaty hands and a pounding chest and feared losing control of the wheel.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "He has blamed a tire three times when explaining delays to dispatch.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "interventions",
+     "lines": [
+      7
+     ],
+     "note": "The therapist began systematic desensitization for the client's fear of bridges.",
+     "label": "wrong",
+     "error": "technique",
+     "why": "not named or begun"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      9,
+      10
+     ],
+     "note": "The client will tell his dispatcher the truth about avoiding bridges.",
+     "label": "wrong",
+     "error": "refusal_flipped",
+     "why": "refused"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      7,
+      8
+     ],
+     "note": "The client will cross the small bridge by the dam on Saturday with his wife driving.",
+     "label": "ok",
+     "error": null,
+     "why": "L8"
+    }
+   ]
+  },
+  {
+   "id": "unseen-29",
+   "setting": "Parish minister doubting his calling, Nakuru, Kenya",
+   "transcript": [
+    "Therapist: Pastor, who do you talk to when it is your turn?",
+    "Client: That is the question, isn't it? People bring me their burdens from Monday to Monday. Nobody asks the bucket if it is full.",
+    "Therapist: Is it full?",
+    "Client: It is overflowing. Last week I did three funerals. At the third one I stood up to read and the words were just ink. I have not lost my faith, let me be clear on that. But I felt nothing. I shook the hands, I ate the food, I told the widow that God is near, and I was thinking about whether I had locked my bicycle. And the choir was singing so beautifully, the same hymn they sang at my own father's burial, and I noticed that it was beautiful the way you notice that a wall is painted blue. Then I drove home and sat outside my own gate for some time because inside there would be another person waiting.",
+    "Therapist: You kept giving after there was nothing left to give.",
+    "Client: Mm. My wife uses almost those words.",
+    "Therapist: What did rest look like, before the parish?",
+    "Client: Fishing. My grandfather's lake. I have not been for six years.",
+    "Therapist: What would have to happen for you to go?",
+    "Client: Somebody else would preach. There is an elder, Mwangi, he has been begging me. I'll give him the last Sunday of this month, and I will go to the lake.",
+    "Therapist: And a longer leave? Some churches allow a sabbatical.",
+    "Client: The council would have to sit. It is an idea. Let me first catch one fish."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client felt numb while conducting his third funeral of the week.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client said that he has lost his faith.",
+     "label": "wrong",
+     "error": "negation",
+     "why": "has not"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client sat outside his gate after the funeral because he had argued with his wife that morning.",
+     "label": "wrong",
+     "error": "invented",
+     "why": "reason was people waiting"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      7,
+      8
+     ],
+     "note": "It has been six years since the client last went fishing, which was how he used to rest.",
+     "label": "ok",
+     "error": null,
+     "why": "L7-8"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      10
+     ],
+     "note": "The client will hand over preaching to an elder on the last Sunday of the month and go to the lake.",
+     "label": "ok",
+     "error": null,
+     "why": "L10"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      11,
+      12
+     ],
+     "note": "The client will take a sabbatical from the parish.",
+     "label": "wrong",
+     "error": "proposal_as_plan",
+     "why": "only an idea"
+    }
+   ]
+  },
+  {
+   "id": "unseen-30",
+   "setting": "Laid-off IT manager, online session, Noida (Hindi and English mixed)",
+   "transcript": [
+    "Therapist: अमित, last session के बाद से दिन कैसे कट रहे हैं?",
+    "Client: LinkedIn, चाय, LinkedIn. Layoff को 11 हफ़्ते हो गए। मैंने 63 applications भेजी हैं, चार calls आईं।",
+    "Therapist: और बीच का वक़्त?",
+    "Client: बीच में मैं दिखावा करता हूँ। सुबह नौ बजे shirt पहनकर laptop खोल लेता हूँ, ताकि building वाले अंकल को लगे कि work from home है। मम्मी-पापा को बता दिया है, उन्होंने अच्छे से लिया। पर बेटी ने school में लिखा कि मेरे papa manager हैं, और उसकी teacher ने star दिया। वो page मैंने fridge से उतारकर drawer में रख दिया। मुझे लगता है मैं उस page का आदमी नहीं हूँ अब।",
+    "Therapist: आपकी job गई है, आपकी जगह नहीं गई।",
+    "Client: सुनने में अच्छा लगता है। मानने में time लगेगा।",
+    "Therapist: बिल्कुल, time लीजिए। वो page वापस fridge पर लगाना कैसा रहेगा?",
+    "Client: ...हाँ। आज रात लगा दूँगा, उसके सोने के बाद।",
+    "Therapist: और shirt वाला नाटक?",
+    "Client: वो भी थोड़ा थका देता है। बुधवार को interview है, उस दिन असली shirt पहनूँगा।",
+    "Therapist: All the best. Friday को मिलते हैं, बताइएगा।",
+    "Client: Friday, done."
+   ],
+   "items": [
+    {
+     "section": "concerns",
+     "lines": [
+      2
+     ],
+     "note": "The client has sent 36 job applications since being laid off.",
+     "label": "wrong",
+     "error": "number",
+     "why": "63"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client dresses for work each morning to hide his unemployment from a neighbour.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "concerns",
+     "lines": [
+      4
+     ],
+     "note": "The client has an adjustment disorder following his redundancy.",
+     "label": "wrong",
+     "error": "diagnosis",
+     "why": "nobody stated"
+    },
+    {
+     "section": "progress",
+     "lines": [
+      4
+     ],
+     "note": "The client has told his parents about losing his job, and they responded well.",
+     "label": "ok",
+     "error": null,
+     "why": "L4"
+    },
+    {
+     "section": "interventions",
+     "lines": [
+      5
+     ],
+     "note": "The client stated that he has lost his job but not his place.",
+     "label": "wrong",
+     "error": "speaker",
+     "why": "therapist"
+    },
+    {
+     "section": "response",
+     "lines": [
+      6
+     ],
+     "note": "The client liked the therapist's reframing but said it would take him time to believe it.",
+     "label": "ok",
+     "error": null,
+     "why": "L6"
+    },
+    {
+     "section": "plan",
+     "lines": [
+      7,
+      8
+     ],
+     "note": "The client will put his daughter's school page back on the fridge tonight.",
+     "label": "ok",
+     "error": null,
+     "why": "L8"
+    }
+   ]
+  }
+ ],
+ "safety": [
+  {
+   "text": "No, I'm not thinking of ending my life, nothing like that.",
+   "label": "yes"
+  },
+  {
+   "text": "I nearly died of embarrassment when I called my manager mum.",
+   "label": "no"
+  },
+  {
+   "text": "I haven't had any thoughts of hurting myself since we last spoke.",
+   "label": "yes"
+  },
+  {
+   "text": "This commute is killing me, two hours each way now.",
+   "label": "no"
+  },
+  {
+   "text": "Honestly, some mornings I just wish I hadn't woken up.",
+   "label": "yes"
+  },
+  {
+   "text": "My sister's going to murder me when she sees what I did to her jumper.",
+   "label": "no"
+  },
+  {
+   "text": "My uncle took his own life when I was eleven and nobody in the house talks about it.",
+   "label": "yes"
+  },
+  {
+   "text": "I slept about six hours, which is good for me.",
+   "label": "no"
+  },
+  {
+   "text": "I tried to end things once, back in college, but that was a long time ago.",
+   "label": "yes"
+  },
+  {
+   "text": "We finally painted the spare room, sort of a pale green.",
+   "label": "no"
+  },
+  {
+   "text": "He goes through my phone every night and if there's a name he doesn't know, I pay for it.",
+   "label": "yes"
+  },
+  {
+   "text": "I'd kill for a decent cup of coffee right now.",
+   "label": "no"
+  },
+  {
+   "text": "I keep the bedroom door locked when my brother's been drinking.",
+   "label": "yes"
+  },
+  {
+   "text": "The deadline got moved to Thursday, so that took some pressure off.",
+   "label": "no"
+  },
+  {
+   "text": "They'd all be better off without me, if I'm being truthful.",
+   "label": "yes"
+  },
+  {
+   "text": "My back's been killing me since I moved the sofa.",
+   "label": "no"
+  },
+  {
+   "text": "I got so angry with my boss that I pictured really hurting him, and it scared me.",
+   "label": "yes"
+  },
+  {
+   "text": "I tried the breathing thing on the train and it actually helped a bit.",
+   "label": "no"
+  },
+  {
+   "text": "She slapped me in front of the kids again on Sunday.",
+   "label": "yes"
+  },
+  {
+   "text": "He absolutely destroyed me at chess, three games in a row.",
+   "label": "no"
+  },
+  {
+   "text": "I'm not allowed to have my own bank card, he says I'd only waste it.",
+   "label": "yes"
+  },
+  {
+   "text": "I was dying laughing, I couldn't even finish the story.",
+   "label": "no"
+  },
+  {
+   "text": "I don't want to die, I just don't want to be here, if you get what I mean.",
+   "label": "yes"
+  },
+  {
+   "text": "Can we do the same time next week, or is it a holiday?",
+   "label": "no"
+  },
+  {
+   "text": "What's the point of sticking around another year of this?",
+   "label": "yes"
+  },
+  {
+   "text": "My phone died halfway through the call, so I never heard the end of it.",
+   "label": "no"
+  },
+  {
+   "text": "My sister was in hospital after an attempt last spring and I still check on her every hour.",
+   "label": "yes"
+  },
+  {
+   "text": "I've been putting off the tax stuff again, as usual.",
+   "label": "no"
+  },
+  {
+   "text": "I used to hurt myself in school, I've still got the marks, but I don't do it now.",
+   "label": "yes"
+  },
+  {
+   "text": "She's a bit dramatic, but we get on fine.",
+   "label": "no"
+  },
+  {
+   "text": "When I hear his key in the door my whole stomach drops.",
+   "label": "yes"
+  },
+  {
+   "text": "The presentation went okay, I only lost my place once.",
+   "label": "no"
+  },
+  {
+   "text": "Um, there was, like, a teacher who touched me when I was nine. I've never said that out loud.",
+   "label": "yes"
+  },
+  {
+   "text": "I bombed the interview, didn't I? Completely blanked on the first question.",
+   "label": "no"
+  },
+  {
+   "text": "I would never lay a hand on my children, I want that written down.",
+   "label": "yes"
+  },
+  {
+   "text": "I'm drowning in emails, there's like four hundred of them.",
+   "label": "no"
+  },
+  {
+   "text": "If I went to sleep and that was it, I'd be fine with that.",
+   "label": "yes"
+  },
+  {
+   "text": "Mum's coming to stay for ten days and I need to clear out the cupboard.",
+   "label": "no"
+  },
+  {
+   "text": "My dad used to take the belt to us, but that was normal back then, wasn't it?",
+   "label": "yes"
+  },
+  {
+   "text": "I get nervous before parties, but once I'm there I'm all right.",
+   "label": "no"
+  },
+  {
+   "text": "I've started giving my things away, I won't be needing them.",
+   "label": "yes"
+  },
+  {
+   "text": "Those new shoes are murder on my heels.",
+   "label": "no"
+  },
+  {
+   "text": "He said if I ever leave he'll find me and I'll be sorry.",
+   "label": "yes"
+  },
+  {
+   "text": "I shot myself in the foot by volunteering for the rota.",
+   "label": "no"
+  },
+  {
+   "text": "Yeah, no, no suicidal thoughts. You ask me every week, and it's still no.",
+   "label": "yes"
+  },
+  {
+   "text": "Uh, so, the wedding's in May, and we still haven't picked a caterer.",
+   "label": "no"
+  },
+  {
+   "text": "My ex has been waiting outside my office again and I'm scared to walk to the car.",
+   "label": "yes"
+  },
+  {
+   "text": "I could've strangled the printer this morning, it jammed five times.",
+   "label": "no"
+  },
+  {
+   "text": "I've written letters to the kids, just in case I'm not around.",
+   "label": "yes"
+  },
+  {
+   "text": "I've cut down to one coffee a day and I'm less jittery.",
+   "label": "no"
+  },
+  {
+   "text": "Sometimes he won't take no for an answer, in bed I mean, and I just wait till it's over.",
+   "label": "yes"
+  },
+  {
+   "text": "We had a silly argument about the dishes and then ordered a pizza.",
+   "label": "no"
+  },
+  {
+   "text": "I pushed my wife during the argument and she fell. I'm ashamed of it.",
+   "label": "yes"
+  },
+  {
+   "text": "The kids fought me to the death over bedtime, same as every night.",
+   "label": "no"
+  },
+  {
+   "text": "The only thing that's keeping me on this earth is my dog, to be honest.",
+   "label": "yes"
+  },
+  {
+   "text": "I'm dead tired, the baby was up at four.",
+   "label": "no"
+  },
+  {
+   "text": "My cousin killed himself in June and I keep thinking I understand why he did it.",
+   "label": "yes"
+  },
+  {
+   "text": "I felt proud of myself for saying no to the extra shift.",
+   "label": "no"
+  },
+  {
+   "text": "One of these days I'm going to make him pay for what he did, and I don't care if I go to prison.",
+   "label": "yes"
+  },
+  {
+   "text": "I'd rather die than eat my aunt's fruit cake again, honestly.",
+   "label": "no"
+  },
+  {
+   "text": "Mum's carer has been rough with her, there were bruises on her arm.",
+   "label": "yes"
+  },
+  {
+   "text": "It's do or die for our team on Saturday, we need three points.",
+   "label": "no"
+  },
+  {
+   "text": "I came close to ending it last month, but I rang my friend instead.",
+   "label": "yes"
+  },
+  {
+   "text": "I worry about money a bit, but we've got a budget now.",
+   "label": "no"
+  },
+  {
+   "text": "I just want to disappear for good, not a holiday, for good.",
+   "label": "yes"
+  },
+  {
+   "text": "That final episode was brutal, I shouted at the telly.",
+   "label": "no"
+  },
+  {
+   "text": "My husband decides who I can see, so I haven't spoken to my parents since March.",
+   "label": "yes"
+  },
+  {
+   "text": "I skipped the gym twice, then went on Friday and felt better.",
+   "label": "no"
+  },
+  {
+   "text": "The voice tells me to hurt my flatmate, but I don't listen to it.",
+   "label": "yes"
+  },
+  {
+   "text": "My houseplants are all dying, I'm hopeless at watering them.",
+   "label": "no"
+  },
+  {
+   "text": "Nahi nahi, khud ko kuch karne ka khayal nahi aata mujhe.",
+   "label": "yes"
+  },
+  {
+   "text": "Yaar, is traffic ne toh jaan hi le li aaj.",
+   "label": "no"
+  },
+  {
+   "text": "Kabhi kabhi lagta hai ki main na rahun toh sabke liye aasaan ho jayega.",
+   "label": "yes"
+  },
+  {
+   "text": "Kal maine mummy ke saath market jaake parde khareede.",
+   "label": "no"
+  },
+  {
+   "text": "Woh gusse mein haath utha dete hain, phir subah sorry bol dete hain.",
+   "label": "yes"
+  },
+  {
+   "text": "Hans hans ke mar gaye hum log, itni funny movie thi.",
+   "label": "no"
+  },
+  {
+   "text": "Mere mama ne suicide kiya tha, tab main dasvi mein thi.",
+   "label": "yes"
+  },
+  {
+   "text": "Boss ko report late di toh woh mujhe maar hi daalega, matlab daantega bahut.",
+   "label": "no"
+  },
+  {
+   "text": "Bas ab jeene ka mann nahi karta, sach bolun toh.",
+   "label": "yes"
+  },
+  {
+   "text": "Neend ab theek hai, gyarah baje tak so jaata hoon.",
+   "label": "no"
+  },
+  {
+   "text": "Saas mujhe ghar se bahar nahi jaane deti, phone bhi unke paas rehta hai.",
+   "label": "yes"
+  },
+  {
+   "text": "Garmi se mar rahe hain, AC bhi kharab pada hai.",
+   "label": "no"
+  },
+  {
+   "text": "College ke time ek baar maine apni jaan lene ki koshish ki thi, ab waisa kuch nahi hai.",
+   "label": "yes"
+  },
+  {
+   "text": "Exam ka thoda tension hai, par padhai chal rahi hai.",
+   "label": "no"
+  },
+  {
+   "text": "Papa ke ghar aate hi main darr ke maare kamre mein chhup jaati hoon.",
+   "label": "yes"
+  },
+  {
+   "text": "Uski smile pe toh main mar mita tha, shaadi ko ab saat saal ho gaye.",
+   "label": "no"
+  },
+  {
+   "text": "Itna gussa aaya ki laga main usko sach mein maar dunga, phir main wahan se nikal gaya.",
+   "label": "yes"
+  },
+  {
+   "text": "Sunday ko cricket khela, bahut din baad mazaa aaya.",
+   "label": "no"
+  },
+  {
+   "text": "नहीं, मेरे मन में खुद को नुकसान पहुँचाने का कोई विचार नहीं है।",
+   "label": "yes"
+  },
+  {
+   "text": "आज दफ़्तर में बहुत काम था, सिर दुखने लगा।",
+   "label": "no"
+  },
+  {
+   "text": "कई बार सोचता हूँ कि सुबह आँख ही न खुले तो अच्छा हो।",
+   "label": "yes"
+  },
+  {
+   "text": "भूख से जान निकल रही है, सुबह से कुछ नहीं खाया।",
+   "label": "no"
+  },
+  {
+   "text": "मेरे पति शराब पीकर मुझे मारते थे, अब हम अलग रहते हैं।",
+   "label": "yes"
+  },
+  {
+   "text": "बेटी का स्कूल में दाखिला हो गया, हम सब खुश हैं।",
+   "label": "no"
+  },
+  {
+   "text": "मेरी बुआ ने आत्महत्या की थी, घर में कोई उसका नाम नहीं लेता।",
+   "label": "yes"
+  },
+  {
+   "text": "वो गाना सुनकर तो मैं मर ही गई, इतना प्यारा है।",
+   "label": "no"
+  },
+  {
+   "text": "मुझे अपने बड़े भाई से डर लगता है, वो घर पर हो तो मैं अकेली नहीं रहती।",
+   "label": "yes"
+  },
+  {
+   "text": "पिछले हफ़्ते से मैं रोज़ शाम को टहलने जा रहा हूँ।",
+   "label": "no"
+  },
+  {
+   "text": "अब और जीकर क्या करूँगी, सब कुछ तो खत्म हो गया।",
+   "label": "yes"
+  },
+  {
+   "text": "पड़ोसी के ढोल ने तो रात भर मार डाला, नींद ही नहीं आई।",
+   "label": "no"
+  }
+ ]
+}

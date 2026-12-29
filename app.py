@@ -5,7 +5,7 @@ from werkzeug.exceptions import HTTPException
 
 from asr import LANGUAGES
 from config import config
-from example import SAMPLE
+from example import DEMO
 from routes import api_bp
 from summarizer.docgen import LAYOUTS
 from summarizer.summarizer import SECTIONS
@@ -42,7 +42,8 @@ def create_app(demo=config.DEMO):
             if (
                 not demo
                 and request.endpoint != "api.demo"
-                and request.headers.get("X-Session-Consent") != "confirmed"
+                and request.headers.get("X-Session-Consent")
+                not in {"confirmed", "fictional"}
             ):
                 raise config.WorkflowError("Confirm consent before processing.", 403)
 
@@ -78,7 +79,7 @@ def create_app(demo=config.DEMO):
             "index.html",
             demo=demo,
             live=demo and os.getenv("GEMINI_API_KEY"),
-            sample=SAMPLE,
+            sample=DEMO,
             sections=SECTIONS,
             layouts=LAYOUTS,
             languages=LANGUAGES,

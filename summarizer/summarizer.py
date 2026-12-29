@@ -6,7 +6,9 @@ import textwrap
 
 from config.config import MAX_TEXT, SOURCE_TOKENS, WorkflowError
 
-from .checks import check_wording
+from .checks import PLACEHOLDER, find_problem
+from .safety import SAFETY_LANGUAGE, needs_reading
+from .speakers import LABEL, label_of, roles, strip_label
 
 SECTIONS = {
     "concerns": "Concerns & context",
@@ -70,18 +72,40 @@ def transcript_lines(text):
             400,
         )
     lines = [
-        part
-        for line in text.splitlines()
-        for part in textwrap.wrap(line.strip(), 400, break_on_hyphens=False)
+        part for line in text.splitlines() if line.strip() for part in split_line(line)
     ]
     return dict(enumerate(lines, 1))
 
 
-def encode(lines):
+def split_line(line, width=400):
+    """Cut long speech at sentence ends. Every part keeps its time and speaker."""
+    line = line.strip()
+    if len(line) <= width:
+        return [line]
+    label = LABEL.match(line) or PLAYBACK.match(line)
+    prefix = label[0] if label else ""
+    parts = [""]
+    for sentence in re.split(r"(?<=[.!?।])\s+", line[len(prefix) :]):
+        for piece in textwrap.wrap(sentence, width, break_on_hyphens=False):
+            if parts[-1] and len(parts[-1]) + len(piece) >= width:
+                parts.append("")
+            parts[-1] = (parts[-1] + " " + piece).strip()
+    return [prefix + part for part in parts if part]
+
+
+def encode(lines, speakers=None):
     # Playback offsets waste tokens and can be mistaken for quantities.
     # Keep them on the original source lines for review and replay.
+    # Names become roles, so the model neither guesses nor repeats a name.
+    speakers = speakers or {}
     text = json.dumps(
-        {i: PLAYBACK.sub("", line) for i, line in lines.items()}, ensure_ascii=False
+        {
+            i: f"{speakers[i].title()}: {strip_label(line)}"
+            if speakers.get(i)
+            else PLAYBACK.sub("", line)
+            for i, line in lines.items()
+        },
+        ensure_ascii=False,
     )
     for day, hindi in WEEKDAYS.items():
         text = text.replace(hindi, f"{hindi} ({day.title()})")
@@ -125,45 +149,12 @@ WEEKDAYS = {
 }
 
 
-def unsupported_day(note, evidence):
-    return any(
-        re.search(r"\b" + day + r"s?\b", note.casefold())
-        and day not in evidence.casefold()
-        and hindi not in evidence
-        for day, hindi in WEEKDAYS.items()
-    )
+def validate(result, lines, speakers=None):
+    """Check each drafted sentence on its own. One bad sentence never costs the rest.
 
-
-REFUSAL = re.compile(
-    r"\b(?:refus\w*|declin(?:e|es|ed|ing)|den(?:y|ies|ied))\b", re.IGNORECASE
-)
-NEGATIVE = re.compile(
-    r"\b(?:no|never|not|cannot|without|reject\w*|unwilling|against)\b|n['’]t\b|नहीं|नही|मना",
-    re.IGNORECASE,
-)
-DIAGNOSTIC = re.compile(
-    r"\b(?:diagnos\w*|meets? criteria|risk level|(?:low|high|moderate|no) risk)\b",
-    re.IGNORECASE,
-)
-DEPRESSION = re.compile(r"\bdepress(?:ion|ed|ive)\b", re.IGNORECASE)
-# A conservative editing rule, never a screen for whether a client is safe.
-SAFETY_LANGUAGE = re.compile(
-    r"\b(?:suicid\w*|homicid\w*|self[- ]?(?:harm|injur)\w*|ideation|safety plan|"
-    r"(?:harm|hurt|injur|kill)\w* (?:to )?(?:myself|yourself|himself|herself|themself|themselves))\b"
-    r"|आत्महत्या|खुदकुशी|(?:खुद़?|अपने आप|स्वयं) को (?:नुकसान|चोट|हानि)|स्वतःला इजा",
-    re.IGNORECASE,
-)
-TENTATIVE = re.compile(
-    r"\b(?:want to|would like|might|maybe|perhaps|consider|could|hope to|wish to)\b|शायद|चाहत",
-    re.IGNORECASE,
-)
-EMPTY_CLAIM = re.compile(
-    r"^(?:there (?:is|are) )?no (?:explicit|further|agreed|evidence|information|goals|follow.up)",
-    re.IGNORECASE,
-)
-
-
-def validate(result, lines):
+    A sentence that fails a check comes back with an empty note, the reason, and
+    the model's wording as a suggestion the therapist can still choose to use.
+    """
     if (
         not isinstance(result, dict)
         or set(result) != {"items"}
@@ -171,139 +162,103 @@ def validate(result, lines):
         or len(result["items"]) > 10
     ):
         raise WorkflowError(INVALID)
+    speakers = speakers or roles(lines)
     for item in result["items"]:
-        if not isinstance(item, dict) or set(item) != {"section", "lines", "note"}:
-            raise WorkflowError(INVALID)
-        section, refs, note = item["section"], item["lines"], item["note"]
-        if (
-            not isinstance(section, str)
-            or section not in SECTIONS
-            or not isinstance(note, str)
-            or not note.strip()
-            or len(note) > 600
-            or CONTROL.search(note)
-            or not isinstance(refs, list)
-            or not 1 <= len(refs) <= 4
-            or any(type(i) is not int or i not in lines for i in refs)
-        ):
-            raise WorkflowError(INVALID)
-        # Nanbeige sometimes duplicates its structured references in the prose.
-        # Remove only a matching final citation, never a number from the claim.
-        note = note.strip()
-        citation = INLINE_REFS.search(note)
-        if citation:
-            if [n.strip() for n in citation[1].split(",")] != list(map(str, refs)):
-                raise WorkflowError(INVALID)
-            note = note[: citation.start()] + citation[2]
-        sources = [{"line": i, "text": lines[i]} for i in sorted(set(refs))]
-        evidence = " ".join(PLAYBACK.sub("", s["text"]) for s in sources)
-        if unsupported_day(note, evidence) or set(re.findall(r"\d+", note)) - set(
-            re.findall(r"\d+", evidence)
-        ):
-            raise WorkflowError(INVALID)
-        # Do not release unsupported negations or model-authored diagnostic
-        # conclusions into editable fields. The transcript stays available.
-        if EMPTY_CLAIM.search(note.strip()):
-            continue
-        if section != "safety" and (
-            DIAGNOSTIC.search(note)
-            or (DEPRESSION.search(note) and not DEPRESSION.search(evidence))
-            or (
-                REFUSAL.search(note)
-                and not (REFUSAL.search(evidence) or NEGATIVE.search(evidence))
-            )
-        ):
-            yield {
-                "section": section,
-                "note": "",
-                "sources": sources,
-                "warning": "Statement withheld. Check the original wording and document it manually if needed.",
-            }
-            continue
-        # Timestamps do not identify who spoke. Prefer the actual words when
-        # the model assigns a role that the cited lines cannot establish.
-        labels = re.findall(
-            r"(?im)^(?:\[\d+:\d+\]\s*)?(client|patient|therapist|clinician|counsell?or)\s*:",
-            "\n".join(s["text"] for s in sources),
-        )
-
-        def role(word):
-            return "client" if word.lower() in {"client", "patient"} else "therapist"
-
-        assigned = re.findall(
-            r"(?i)\b(client|patient|therapist|clinician|counsell?or)\b", note
-        )
-        if (
-            section == "safety"
-            or SAFETY_LANGUAGE.search(note)
-            or SAFETY_LANGUAGE.search(evidence)
-        ):
-            # Use direct speech instead of a model-authored risk conclusion.
-            note = " ".join("“" + s["text"] + "”" for s in sources)
-        elif set(map(role, assigned)) - set(map(role, labels)):
-            note = "Speaker unconfirmed — " + " ".join(
-                "“" + s["text"] + "”" for s in sources
-            )
-        checked = {"section": section, "note": note.strip(), "sources": sources}
-        if section == "plan" and (
-            REFUSAL.search(evidence) or NEGATIVE.search(evidence)
-        ):
-            if not (REFUSAL.search(note) or NEGATIVE.search(note)):
-                yield {
-                    **checked,
-                    "note": "",
-                    "warning": "Plan withheld. The source includes a negative or refusal. Check what was declined and what was agreed.",
-                }
-                continue
-            checked["caution"] = "Check which action was declined and which was agreed."
-        if any(
-            re.search(r"\b" + day + r"s?\b", note, re.IGNORECASE) for day in WEEKDAYS
-        ):
-            checked["caution"] = (
-                "Verify the day, whether it was proposed or agreed, and whether it repeats."
-            )
-        elif section == "plan" and TENTATIVE.search(evidence):
-            checked["caution"] = (
-                "Check which actions were agreed. A source includes tentative wording."
-            )
-        yield check_wording(checked)
+        checked = check_item(item, lines, speakers)
+        if checked:
+            yield checked
 
 
-def draft(text, model, progress=None):
+def check_item(item, lines, speakers):
+    if not isinstance(item, dict) or set(item) != {"section", "lines", "note"}:
+        return None
+    section, refs, note = item["section"], item["lines"], item["note"]
+    if (
+        not isinstance(section, str)
+        or section not in SECTIONS
+        or not isinstance(note, str)
+        or not note.strip()
+        or len(note) > 600
+        or CONTROL.search(note)
+        or not isinstance(refs, list)
+        or not 1 <= len(refs) <= 4
+        or any(type(i) is not int or i not in lines for i in refs)
+    ):
+        return None
+    # Nanbeige sometimes duplicates its structured references in the prose.
+    # Remove only a matching final citation, never a number from the claim.
+    note = note.strip()
+    citation = INLINE_REFS.search(note)
+    if citation:
+        if [n.strip() for n in citation[1].split(",")] != list(map(str, refs)):
+            return None
+        note = note[: citation.start()] + citation[2]
+    if PLACEHOLDER.search(note):
+        return None
+    sources = [{"line": i, "text": lines[i]} for i in sorted(set(refs))]
+    checked = {"section": section, "note": note, "sources": sources}
+    evidence = " ".join(s["text"] for s in sources)
+    if section == "safety" or SAFETY_LANGUAGE.search(note) or needs_reading(evidence):
+        # Use direct speech instead of a model-authored risk conclusion.
+        checked["note"] = " ".join("“" + PLAYBACK.sub("", s["text"]) + "”" for s in sources)
+        checked["caution"] = "Quoted word for word. Check who is speaking and about whom."
+        return checked
+    cited = [(speakers.get(s["line"]), s["text"]) for s in sources]
+    reason, usable = find_problem(note, section, cited)
+    if reason:
+        checked.update(note="", warning=reason)
+        if usable:
+            checked["suggestion"] = note
+        return checked
+    if ROLE.search(note) and not any(role for role, _ in cited):
+        checked["caution"] = "The transcript does not say who spoke. Check this is the right person."
+    return checked
+
+
+ROLE = re.compile(
+    r"\b(?:client|patient|therapist|clinician|counsell?or)\b", re.IGNORECASE
+)
+
+
+def draft(text, model, progress=None, skipped=None):
+    """Draft excerpt by excerpt. A failed excerpt is reported, not fatal."""
     lines = transcript_lines(text)
-    items, seen = [], set()
+    speakers = roles(lines)
+    items, seen, failed = [], set(), []
     for group in chunks(lines, model.count):
         instructions = SYSTEM
-        if not re.search(
-            r"(?im)^(?:\[\d+:\d+\]\s*)?(client|therapist|patient|clinician|counsell?or):",
-            "\n".join(group.values()),
-        ):
+        if not any(speakers[i] or label_of(line) for i, line in group.items()):
             instructions += "\nAll speakers are unknown. Write impersonally, e.g. 'Reduced sleep reported.' Do not use role nouns or pronouns."
         if any(day in text for day in WEEKDAYS.values() for text in group.values()):
             instructions += "\nHindi weekdays include an English gloss in parentheses. Keep the exact proposed day and declined day. A proposed appointment is not a recurring schedule. Preserve changes over time."
-        for attempt in range(2):
+        checked, answered = [], False
+        for _ in range(2):
             try:
-                result = model.generate(instructions, encode(group), SCHEMA)
-                checked = list(validate(result, group))
-                break
+                result = model.generate(instructions, encode(group, speakers), SCHEMA)
+                checked = list(validate(result, group, speakers))
+                # An empty list is a real answer: small talk has nothing to note.
+                answered = bool(checked) or not result["items"]
             except (WorkflowError, json.JSONDecodeError):
-                if attempt:
-                    raise WorkflowError(INVALID) from None
-                instructions += "\nRecheck all references. Only cite the exact numeric keys in this excerpt. Use at most six concise items."
+                pass
+            if answered:
+                break
+            instructions += "\nRecheck all references. Only cite the exact numeric keys in this excerpt. Use at most six concise items."
+        if not answered:
+            failed.append([min(group), max(group)])
         for item in checked:
-            if item.get("warning"):
-                items.append(item)
-                continue
-            key = item["note"].casefold()
+            wording = item["note"] or item.get("suggestion") or item["warning"]
+            key = (item["section"], re.sub(r"\W+", " ", wording.casefold()).strip())
             if key not in seen:
                 items.append(item)
                 seen.add(key)
         if progress:
             progress(max(group), len(lines))
-    if not any(item["note"] for item in items):
+    if not items:
         raise WorkflowError(
             "No supported note items returned. Review the transcript or write manually."
         )
+    if skipped is not None:
+        skipped.extend(failed)
     return items
 
 
@@ -335,7 +290,8 @@ def review_cues(lines, items):
             for source in item["sources"]
         }
         numbers = [
-            i for i, text in lines.items() if i not in cited and pattern.search(text)
+            i for i, text in lines.items() if i not in cited
+            and (needs_reading(text) if section == "safety" else pattern.search(text))
         ]
         if numbers:
             cues[section] = numbers

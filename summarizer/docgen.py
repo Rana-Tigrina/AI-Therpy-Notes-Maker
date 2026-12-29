@@ -1,6 +1,6 @@
 """One reviewed record supplies both the Word document and plain text."""
 
-from datetime import date
+from datetime import UTC, date, datetime
 from io import BytesIO
 
 from docx import Document
@@ -107,6 +107,10 @@ def document(payload):
     doc = Document()
     doc.core_properties.author = ""
     doc.core_properties.comments = ""
+    # The library's template is dated 2013. A record needs its real date.
+    now = datetime.now(UTC).replace(tzinfo=None)
+    doc.core_properties.created = doc.core_properties.modified = now
+    doc.core_properties.title = title
     doc.sections[0].top_margin = Inches(0.8)
     doc.styles["Normal"].font.size = Pt(11)
     doc.add_heading(title, 0)

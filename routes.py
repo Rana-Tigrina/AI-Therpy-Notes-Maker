@@ -10,7 +10,7 @@ from flask import Blueprint, Response, current_app, jsonify, request, send_file
 
 from asr import transcribe
 from config.config import WorkflowError
-from example import SAMPLE, public_draft
+from example import DEMO, live_draft, scripted_draft
 from summarizer.docgen import document, plain_text
 from summarizer.jobs import cancel, job_id, track
 from summarizer.local import available_gpu, local_model
@@ -90,11 +90,14 @@ def demo():
     if request.get_data():
         raise WorkflowError("Only the built-in example is available here.", 403)
     if current_app.config["DEMO"]:
-        return jsonify(items=process(public_draft))
+        live = request.headers.get("X-Draft") == "live"
+        return jsonify(process(live_draft) if live else scripted_draft())
+    if request.headers.get("X-Note-Model") in (None, "scripted"):
+        return jsonify(scripted_draft())
     # Local examples use the same installed-model choices, never user text.
     return run_local(
         generate,
-        SAMPLE,
+        DEMO,
         request.headers.get("X-Note-Model"),
         None,
         request.headers.get("X-Use-GPU") == "1",
@@ -125,8 +128,10 @@ def acceleration():
 def generate(text, variant=None, identifier=None, use_gpu=False, progress=None):
     lines = transcript_lines(text)
     with track(identifier) as job, local_model(variant, job, use_gpu=use_gpu) as model:
-        items = draft(text, model, progress=progress)
+        skipped = []
+        items = draft(text, model, progress=progress, skipped=skipped)
     return {
+        "skipped": skipped,
         "items": items,
         "lines": list(lines.values()),
         "cues": review_cues(lines, items),
@@ -143,6 +148,13 @@ def notes():
         job_id(payload.get("id")),
         payload.get("gpu", False),
     )
+
+
+@api_bp.post("/api/cues")
+def cues():
+    """Lines to read before signing. Works with no model installed."""
+    lines = transcript_lines(body().get("text"))
+    return jsonify(lines=list(lines.values()), cues=review_cues(lines, []))
 
 
 @api_bp.post("/api/cancel")

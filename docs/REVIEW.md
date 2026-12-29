@@ -1,5 +1,7 @@
 # Review and pilot evidence · 23 December 2026
 
+> Written before the current sentence checks. For what the checks catch today, see the [README](../README.md#how-well-the-checks-work).
+
 The historical Qwen comparisons below used Qwen3 4B unless a version is given. See the [8 GB CPU results](BENCHMARK.md) for the later nine-case run. The five-case runs below document the earlier pilot and used different runtime settings.
 
 ## What changed

@@ -1,5 +1,7 @@
 # Local drafting performance · 24 December 2026
 
+> Written before the current sentence checks. For what the checks catch today, see the [README](../README.md#how-well-the-checks-work).
+
 The app now offers [Qwen 3.5 4B](https://huggingface.co/unsloth/Qwen3.5-4B-MTP-GGUF) and [Nanbeige 4.3 3B](https://huggingface.co/Nanbeige/Nanbeige4.3-3B-GGUF), both Q4_K_M. Qwen comes first when both are installed. Use a short summary for faster drafts, or write directly in Quick note. CPU processing is the default. The optional GPU checkbox applies to one note at a time. Speech remains on CPU.
 
 ### What we measured
@@ -57,7 +59,7 @@ One statement was withheld. All 18 remaining items used direct quotations becaus
 
 ### Reproduce with fictional examples
 
-Run these commands in the virtual environment after [setup](README.md). The evaluator uses one process per invocation. Inspect the statements and sources as well as the numbers. Append `--transfer` for four separate examples. Compare the optional GPU by using the same text twice in the local app and selecting GPU for only one draft.
+Run these commands in the virtual environment after [setup](SETUP.md). The evaluator uses one process per invocation. Inspect the statements and sources as well as the numbers. Append `--transfer` for four separate examples. Compare the optional GPU by using the same text twice in the local app and selecting GPU for only one draft.
 
 ```bash
 python prepare.py --notes both --speech none
@@ -76,7 +78,7 @@ These are single runs on an Apple M2 with 8 GiB of shared memory. GPU offload wa
 
 ## Note models
 
-The same nine fictional cases in [evaluate.py](evaluate.py) cover a refused diary, Hindi and English, attribution to a family member, unknown speakers, untrusted instructions, Hindi scheduling, a correction, Hinglish and a pending decision. The model gets the same numbered text, instructions and JSON schema. Requests use four CPU threads, a 6,144-token context, at most 3,800 source tokens per excerpt and no thinking mode. We used llama.cpp b13580. The timer for the median includes rejected attempts, retries and source checks. It excludes model startup. In the app a new process starts for each draft. The benchmark reuses one process per model.
+The same nine fictional cases in [evaluate.py](../evaluate.py) cover a refused diary, Hindi and English, attribution to a family member, unknown speakers, untrusted instructions, Hindi scheduling, a correction, Hinglish and a pending decision. The model gets the same numbered text, instructions and JSON schema. Requests use four CPU threads, a 6,144-token context, at most 3,800 source tokens per excerpt and no thinking mode. We used llama.cpp b13580. The timer for the median includes rejected attempts, retries and source checks. It excludes model startup. In the app a new process starts for each draft. The benchmark reuses one process per model.
 
 | Model and quantization | Attempts completed | Load | Median per case | Model process peak RSS |
 |---|---:|---:|---:|---:|
